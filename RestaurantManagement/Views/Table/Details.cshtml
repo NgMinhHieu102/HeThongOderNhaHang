@@ -1,0 +1,288 @@
+@model RestaurantManagement.ViewModels.TableDetailsViewModel
+@{
+    ViewData["Title"] = $"Chi tiết {Model.TenBan}";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="@Model.StatusIcon me-2"></i>@Model.TenBan
+                    <span class="badge bg-@Model.StatusColor ms-2">@Model.TrangThai</span>
+                </h2>
+                <div>
+                    @if (Context.Session.GetString("Role") == "Admin")
+                    {
+                        <a href="@Url.Action("Edit", new { id = Model.MaBan })" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                        </a>
+                    }
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Table Information -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Thông tin bàn
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Mã bàn:</strong></td>
+                                    <td>@Model.MaBan</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tên bàn:</strong></td>
+                                    <td>@Model.TenBan</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Trạng thái:</strong></td>
+                                    <td>
+                                        <span class="badge bg-@Model.StatusColor">
+                                            <i class="@Model.StatusIcon me-1"></i>@Model.TrangThai
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Đơn hàng hiện tại:</strong></td>
+                                    <td>
+                                        <span class="badge bg-info">@Model.CurrentOrders</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Đặt bàn đang chờ:</strong></td>
+                                    <td>
+                                        <span class="badge bg-warning">@Model.ActiveReservations</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tổng lịch sử đơn:</strong></td>
+                                    <td>
+                                        <span class="badge bg-secondary">@Model.TotalOrdersHistory</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status History (Placeholder for future implementation) -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Hoạt động gần đây
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">Lịch sử hoạt động sẽ được hiển thị ở đây</h6>
+                        <p class="text-muted small">Tính năng này sẽ được phát triển trong phiên bản tiếp theo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Management -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Quản lý trạng thái
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.CanChangeStatus && Model.AvailableStatuses.Any())
+                    {
+                        <p class="text-muted mb-3">Chọn trạng thái mới cho bàn:</p>
+                        
+                        <form asp-action="UpdateStatus" method="post" id="statusForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.MaBan" />
+                            
+                            <div class="d-grid gap-2">
+                                @foreach (var status in Model.AvailableStatuses)
+                                {
+                                    var buttonClass = status switch
+                                    {
+                                        "Trống" => "btn-success",
+                                        "Đang dùng" => "btn-danger",
+                                        "Đặt trước" => "btn-warning",
+                                        _ => "btn-secondary"
+                                    };
+                                    
+                                    var icon = status switch
+                                    {
+                                        "Trống" => "fas fa-check-circle",
+                                        "Đang dùng" => "fas fa-utensils",
+                                        "Đặt trước" => "fas fa-clock",
+                                        _ => "fas fa-question-circle"
+                                    };
+
+                                    <button type="button" class="btn @buttonClass" 
+                                            onclick="updateStatus('@status')">
+                                        <i class="@icon me-2"></i>@status
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Không thể thay đổi trạng thái bàn lúc này.
+                        </div>
+                    }
+
+                    <hr>
+
+                    <!-- Quick Actions -->
+                    <h6 class="mb-3">Thao tác nhanh</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="refreshTableInfo()">
+                            <i class="fas fa-sync-alt me-2"></i>Làm mới thông tin
+                        </button>
+                        
+                        @if (Model.CurrentOrders > 0)
+                        {
+                            <button class="btn btn-outline-info" onclick="viewOrders()">
+                                <i class="fas fa-receipt me-2"></i>Xem đơn hàng (@Model.CurrentOrders)
+                            </button>
+                        }
+                        
+                        @if (Model.ActiveReservations > 0)
+                        {
+                            <button class="btn btn-outline-warning" onclick="viewReservations()">
+                                <i class="fas fa-calendar-alt me-2"></i>Xem đặt bàn (@Model.ActiveReservations)
+                            </button>
+                        }
+                    </div>
+
+                    @if (Context.Session.GetString("Role") == "Admin")
+                    {
+                        <hr>
+                        <h6 class="mb-3 text-danger">Vùng nguy hiểm</h6>
+                        <form asp-action="Delete" method="post" onsubmit="return confirmDelete()">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.MaBan" />
+                            <button type="submit" class="btn btn-outline-danger w-100" 
+                                    @(Model.CurrentOrders > 0 || Model.ActiveReservations > 0 ? "disabled" : "")>
+                                <i class="fas fa-trash me-2"></i>Xóa bàn
+                            </button>
+                        </form>
+                        
+                        @if (Model.CurrentOrders > 0 || Model.ActiveReservations > 0)
+                        {
+                            <small class="text-muted">
+                                Không thể xóa bàn có đơn hàng hoặc đặt bàn
+                            </small>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatus(newStatus) {
+            if (confirm(`Bạn có chắc chắn muốn chuyển trạng thái bàn thành "${newStatus}"?`)) {
+                const form = document.getElementById('statusForm');
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'status';
+                statusInput.value = newStatus;
+                form.appendChild(statusInput);
+                form.submit();
+            }
+        }
+
+        function refreshTableInfo() {
+            location.reload();
+        }
+
+        function viewOrders() {
+            // Placeholder for future implementation
+            alert('Tính năng xem đơn hàng sẽ được phát triển trong phiên bản tiếp theo');
+        }
+
+        function viewReservations() {
+            // Placeholder for future implementation
+            alert('Tính năng xem đặt bàn sẽ được phát triển trong phiên bản tiếp theo');
+        }
+
+        function confirmDelete() {
+            return confirm('Bạn có chắc chắn muốn xóa bàn này?\n\nLưu ý: Hành động này không thể hoàn tác!');
+        }
+
+        // Auto refresh every 30 seconds
+        setInterval(function() {
+            // Only refresh if no modal is open
+            if (!document.querySelector('.modal.show')) {
+                $.get(window.location.href)
+                    .done(function(data) {
+                        // Update only the status badge and counters
+                        const newDoc = $(data);
+                        const currentStatus = newDoc.find('.badge.bg-success, .badge.bg-danger, .badge.bg-warning').first();
+                        if (currentStatus.length > 0) {
+                            $('.badge.bg-success, .badge.bg-danger, .badge.bg-warning').first().replaceWith(currentStatus);
+                        }
+                    });
+            }
+        }, 30000);
+    </script>
+}
+
+<style>
+    .card {
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .table-borderless td {
+        border: none;
+        padding: 0.5rem 0;
+    }
+    
+    .badge {
+        font-size: 0.9em;
+    }
+    
+    .btn:disabled {
+        cursor: not-allowed;
+    }
+</style>

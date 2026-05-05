@@ -1,0 +1,223 @@
+@{
+    ViewData["Title"] = "Dashboard Nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user me-2"></i>Dashboard Nhân viên</h2>
+                <div>
+                    <span class="text-muted">Xin chào, </span>
+                    <strong>@ViewBag.UserName</strong>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline ms-3">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-sign-out-alt me-1"></i>Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>12</h4>
+                            <p class="mb-0">Đơn hôm nay</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-receipt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>15</h4>
+                            <p class="mb-0">Bàn trống</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chair fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>5</h4>
+                            <p class="mb-0">Bàn đang dùng</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-utensils fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>3</h4>
+                            <p class="mb-0">Đặt bàn</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Functions -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>Quản lý bàn</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem trạng thái bàn và cập nhật thông tin bàn</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Tables", "Employee")" class="btn btn-outline-primary">
+                            <i class="fas fa-chair me-1"></i>Quản lý bàn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Quản lý đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Tạo đơn hàng mới và xử lý thanh toán</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Index", "Order")" class="btn btn-outline-success">
+                            <i class="fas fa-list me-1"></i>Danh sách đơn hàng
+                        </a>
+                        <a href="@Url.Action("Quick", "Order")" class="btn btn-success">
+                            <i class="fas fa-bolt me-1"></i>Đặt món nhanh
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Xem thực đơn</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem danh sách món ăn và giá cả</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Index", "Menu")" class="btn btn-outline-info">
+                            <i class="fas fa-utensils me-1"></i>Xem thực đơn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Quản lý khách hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý thông tin khách hàng và lịch sử</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Index", "Customer")" class="btn btn-outline-warning">
+                            <i class="fas fa-address-book me-1"></i>Quản lý khách hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Quản lý đặt bàn</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xử lý đặt bàn và xác nhận khách hàng</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Index", "Reservation")" class="btn btn-outline-secondary">
+                            <i class="fas fa-calendar-check me-1"></i>Quản lý đặt bàn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chair me-2"></i>Quản lý bàn</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem trạng thái bàn và cập nhật thông tin</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Index", "Table")" class="btn btn-outline-dark">
+                            <i class="fas fa-table me-1"></i>Quản lý bàn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Thao tác nhanh</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Quick", "Order")" class="btn btn-success w-100">
+                                <i class="fas fa-bolt me-1"></i>Đặt món nhanh
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Create", "Order")" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus me-1"></i>Tạo đơn mới
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Index", "Order", new { status = "Hoàn thành" })" class="btn btn-outline-success w-100">
+                                <i class="fas fa-credit-card me-1"></i>Thanh toán
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Create", "Reservation")" class="btn btn-outline-info w-100">
+                                <i class="fas fa-calendar-plus me-1"></i>Đặt bàn
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

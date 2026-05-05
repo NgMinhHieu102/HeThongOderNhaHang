@@ -1,0 +1,434 @@
+@model RestaurantManagement.ViewModels.TableGridViewModel
+@{
+    ViewData["Title"] = "Quản lý bàn";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chair me-2"></i>Quản lý bàn</h2>
+                <div>
+                    @if (Context.Session.GetString("Role") == "Admin")
+                    {
+                        <a href="@Url.Action("Create")" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Thêm bàn
+                        </a>
+                    }
+                    <a href="@Url.Action("Dashboard", "Employee")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Status Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Summary.EmptyTables</h4>
+                            <p class="mb-0">Bàn trống</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 4px;">
+                        <div class="progress-bar bg-light" style="width: @Model.Summary.EmptyPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Summary.OccupiedTables</h4>
+                            <p class="mb-0">Đang dùng</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-utensils fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 4px;">
+                        <div class="progress-bar bg-light" style="width: @Model.Summary.OccupiedPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Summary.ReservedTables</h4>
+                            <p class="mb-0">Đặt trước</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 4px;">
+                        <div class="progress-bar bg-light" style="width: @Model.Summary.ReservedPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Summary.TotalTables</h4>
+                            <p class="mb-0">Tổng số bàn</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chair fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <label class="form-label me-3 mb-0">Lọc theo trạng thái:</label>
+                        <div class="btn-group" role="group">
+                            <a href="@Url.Action("Index")" class="btn @(string.IsNullOrEmpty(Model.StatusFilter) ? "btn-primary" : "btn-outline-primary")">
+                                Tất cả
+                            </a>
+                            <a href="@Url.Action("Index", new { status = "Trống" })" class="btn @(Model.StatusFilter == "Trống" ? "btn-success" : "btn-outline-success")">
+                                Trống
+                            </a>
+                            <a href="@Url.Action("Index", new { status = "Đang dùng" })" class="btn @(Model.StatusFilter == "Đang dùng" ? "btn-danger" : "btn-outline-danger")">
+                                Đang dùng
+                            </a>
+                            <a href="@Url.Action("Index", new { status = "Đặt trước" })" class="btn @(Model.StatusFilter == "Đặt trước" ? "btn-warning" : "btn-outline-warning")">
+                                Đặt trước
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <button class="btn btn-outline-secondary me-2" onclick="refreshTables()">
+                            <i class="fas fa-sync-alt me-1"></i>Làm mới
+                        </button>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoRefresh">
+                            <label class="form-check-label" for="autoRefresh">
+                                Tự động làm mới
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Grid -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        Danh sách bàn
+                        @if (!string.IsNullOrEmpty(Model.StatusFilter))
+                        {
+                            <small class="text-muted">(Trạng thái: @Model.StatusFilter)</small>
+                        }
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Tables.Any())
+                    {
+                        <div class="row" id="tablesGrid">
+                            @foreach (var table in Model.Tables)
+                            {
+                                <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                    <div class="card table-card border-@table.StatusColor" data-table-id="@table.MaBan">
+                                        <div class="card-header bg-@table.StatusColor text-white d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">
+                                                <i class="@table.StatusIcon me-2"></i>@table.TenBan
+                                            </h6>
+                                            <span class="badge bg-light text-dark">@table.TrangThai</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row text-center">
+                                                <div class="col-6">
+                                                    <small class="text-muted">Đơn hàng</small>
+                                                    <div class="fw-bold">@table.CurrentOrders</div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted">Đặt bàn</small>
+                                                    <div class="fw-bold">@table.ActiveReservations</div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mt-3">
+                                                <div class="btn-group w-100" role="group">
+                                                    <a href="@Url.Action("Details", new { id = table.MaBan })" 
+                                                       class="btn btn-sm btn-outline-info" title="Chi tiết">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    
+                                                    <!-- Quick Status Change -->
+                                                    @if (table.TrangThai == "Trống")
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-warning" 
+                                                                onclick="quickStatusUpdate(@table.MaBan, 'Đặt trước')" 
+                                                                title="Đặt trước">
+                                                            <i class="fas fa-clock"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger" 
+                                                                onclick="quickStatusUpdate(@table.MaBan, 'Đang dùng')" 
+                                                                title="Đang dùng">
+                                                            <i class="fas fa-utensils"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        @if (table.ActiveReservations > 0)
+                                                        {
+                                                            <button class="btn btn-sm btn-outline-danger" 
+                                                                    onclick="cancelReservations(@table.MaBan)" 
+                                                                    title="Hủy đặt bàn">
+                                                                <i class="fas fa-times"></i>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button class="btn btn-sm btn-outline-success" 
+                                                                    onclick="quickStatusUpdate(@table.MaBan, 'Trống')" 
+                                                                    title="Trống">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        }
+                                                    }
+
+                                                    @if (Context.Session.GetString("Role") == "Admin")
+                                                    {
+                                                        <a href="@Url.Action("Edit", new { id = table.MaBan })" 
+                                                           class="btn btn-sm btn-outline-secondary" title="Sửa">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-chair fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">
+                                @if (!string.IsNullOrEmpty(Model.StatusFilter))
+                                {
+                                    <text>Không có bàn nào với trạng thái "@Model.StatusFilter"</text>
+                                }
+                                else
+                                {
+                                    <text>Chưa có bàn nào</text>
+                                }
+                            </h5>
+                            @if (string.IsNullOrEmpty(Model.StatusFilter) && Context.Session.GetString("Role") == "Admin")
+                            {
+                                <p class="text-muted">Hãy thêm bàn đầu tiên để bắt đầu quản lý</p>
+                                <a href="@Url.Action("Create")" class="btn btn-primary">
+                                    <i class="fas fa-plus me-1"></i>Thêm bàn đầu tiên
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let autoRefreshInterval;
+
+        function quickStatusUpdate(tableId, newStatus) {
+            $.post('@Url.Action("QuickStatusUpdate")', {
+                id: tableId,
+                status: newStatus,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            })
+            .done(function(response) {
+                if (response.success) {
+                    // Update the table card
+                    updateTableCard(response.table);
+                    showToast('success', response.message);
+                } else {
+                    showToast('error', response.message);
+                }
+            })
+            .fail(function() {
+                showToast('error', 'Có lỗi xảy ra khi cập nhật trạng thái');
+            });
+        }
+
+        function cancelReservations(tableId) {
+            if (confirm('Bạn có chắc chắn muốn hủy tất cả đặt bàn cho bàn này?')) {
+                $.post('@Url.Action("CancelTableReservations")', {
+                    id: tableId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        showToast('success', response.message);
+                        refreshTables();
+                    } else {
+                        showToast('error', response.message);
+                    }
+                })
+                .fail(function() {
+                    showToast('error', 'Có lỗi xảy ra khi hủy đặt bàn');
+                });
+            }
+        }
+
+        function updateTableCard(table) {
+            const card = $(`[data-table-id="${table.id}"]`);
+            const header = card.find('.card-header');
+            
+            // Update colors and status
+            card.removeClass('border-success border-danger border-warning border-secondary')
+                .addClass(`border-${table.statusColor}`);
+            header.removeClass('bg-success bg-danger bg-warning bg-secondary')
+                  .addClass(`bg-${table.statusColor}`);
+            header.find('i').removeClass().addClass(`${table.statusIcon} me-2`);
+            header.find('.badge').text(table.status);
+            
+            // Update quick action buttons
+            updateQuickActionButtons(card, table.status, table.id);
+        }
+
+        function updateQuickActionButtons(card, status, tableId) {
+            const buttonGroup = card.find('.btn-group');
+            const detailsBtn = buttonGroup.find('a[href*="Details"]');
+            const editBtn = buttonGroup.find('a[href*="Edit"]');
+            
+            // Remove old status buttons
+            buttonGroup.find('button[onclick*="quickStatusUpdate"]').remove();
+            
+            // Add new status buttons based on current status
+            if (status === 'Trống') {
+                detailsBtn.after(`
+                    <button class="btn btn-sm btn-outline-warning" 
+                            onclick="quickStatusUpdate(${tableId}, 'Đặt trước')" 
+                            title="Đặt trước">
+                        <i class="fas fa-clock"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" 
+                            onclick="quickStatusUpdate(${tableId}, 'Đang dùng')" 
+                            title="Đang dùng">
+                        <i class="fas fa-utensils"></i>
+                    </button>
+                `);
+            } else {
+                detailsBtn.after(`
+                    <button class="btn btn-sm btn-outline-success" 
+                            onclick="quickStatusUpdate(${tableId}, 'Trống')" 
+                            title="Trống">
+                        <i class="fas fa-check"></i>
+                    </button>
+                `);
+            }
+        }
+
+        function refreshTables() {
+            location.reload();
+        }
+
+        function showToast(type, message) {
+            const toastClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            const toast = $(`
+                <div class="alert ${toastClass} alert-dismissible fade show position-fixed" 
+                     style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+                    <i class="fas ${icon} me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+            
+            $('body').append(toast);
+            
+            setTimeout(() => {
+                toast.alert('close');
+            }, 3000);
+        }
+
+        // Auto refresh functionality
+        $('#autoRefresh').change(function() {
+            if (this.checked) {
+                autoRefreshInterval = setInterval(refreshTables, 30000); // 30 seconds
+            } else {
+                clearInterval(autoRefreshInterval);
+            }
+        });
+
+        // Add CSRF token to all AJAX requests
+        $.ajaxSetup({
+            beforeSend: function(xhr, settings) {
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type) && !this.crossDomain) {
+                    xhr.setRequestHeader("RequestVerificationToken", $('input[name="__RequestVerificationToken"]').val());
+                }
+            }
+        });
+    </script>
+}
+
+<style>
+    .table-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+    .table-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .progress {
+        background-color: rgba(255,255,255,0.3);
+    }
+</style>
+
+@Html.AntiForgeryToken()

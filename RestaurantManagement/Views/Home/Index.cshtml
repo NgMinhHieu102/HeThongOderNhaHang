@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Chào Mừng Đến Với Nhà Hàng Lẩu & Nướng</h1>
+    <p class="lead">Trải nghiệm ẩm thực đặc sắc với thực đơn phong phú và dịch vụ tận tâm</p>
+    
+    <div class="row mt-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-book display-1 text-primary mb-3"></i>
+                    <h3 class="card-title">Xem Thực Đơn</h3>
+                    <p class="card-text">Khám phá các món ăn đặc sắc của chúng tôi với giá cả hợp lý</p>
+                    <a asp-controller="PublicMenu" asp-action="Index" class="btn btn-primary btn-lg">
+                        <i class="bi bi-book"></i> Xem Thực Đơn
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-plus display-1 text-success mb-3"></i>
+                    <h3 class="card-title">Đặt Bàn</h3>
+                    <p class="card-text">Đặt bàn trước để đảm bảo chỗ ngồi thoải mái cho bạn và gia đình</p>
+                    <a asp-controller="PublicReservation" asp-action="Create" class="btn btn-success btn-lg">
+                        <i class="bi bi-calendar-plus"></i> Đặt Bàn Ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5">
+        <h4>Giờ Hoạt Động</h4>
+        <p class="text-muted">Thứ 2 - Chủ Nhật: 10:00 - 22:00</p>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>

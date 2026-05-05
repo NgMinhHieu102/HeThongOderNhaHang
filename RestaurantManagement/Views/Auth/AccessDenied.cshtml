@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4><i class="fas fa-ban me-2"></i>Truy cập bị từ chối</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5 class="card-title">Bạn không có quyền truy cập trang này</h5>
+                    <p class="card-text text-muted">
+                        Vui lòng liên hệ quản trị viên để được cấp quyền truy cập hoặc đăng nhập bằng tài khoản có quyền phù hợp.
+                    </p>
+                    <div class="mt-4">
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-primary me-2">
+                            <i class="fas fa-sign-in-alt me-1"></i>Đăng nhập lại
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">
+                            <i class="fas fa-home me-1"></i>Về trang chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

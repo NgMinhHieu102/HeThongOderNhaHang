@@ -1,0 +1,55 @@
+@model IEnumerable<RestaurantManagement.ViewModels.PaymentMethodRevenueViewModel>
+@{
+    ViewData["Title"] = "Doanh thu theo phương thức thanh toán";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-credit-card me-2"></i>Phương thức thanh toán</h2>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Phương thức</th>
+                                <th>Doanh thu</th>
+                                <th>Số giao dịch</th>
+                                <th>Tỷ lệ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pm in Model)
+                            {
+                                <tr>
+                                    <td><strong>@pm.PaymentMethod</strong></td>
+                                    <td class="text-success fw-bold">@pm.Amount.ToString("N0") VNĐ</td>
+                                    <td>@pm.TransactionCount</td>
+                                    <td>@pm.Percentage.ToString("F1")%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-money-bill-wave fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Chưa có dữ liệu</h5>
+                </div>
+            }
+        </div>
+    </div>
+</div>

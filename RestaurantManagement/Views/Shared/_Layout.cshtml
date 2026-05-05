@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hệ Thống Quản Lý Nhà Hàng</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RestaurantManagement.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: #d63384 !important;
+        }
+        .user-info {
+            color: #6c757d;
+            margin-right: 15px;
+        }
+        .alert-dismissible {
+            margin-top: 15px;
+        }
+        footer {
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-shop"></i> Nhà Hàng Lẩu & Nướng
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    @if (Context.Session.GetString("UserId") != null)
+                    {
+                        var role = Context.Session.GetString("Role");
+                        var userName = Context.Session.GetString("EmployeeName") ?? Context.Session.GetString("Username");
+                        
+                        <ul class="navbar-nav flex-grow-1">
+                            @if (role == "Admin")
+                            {
+                                <!-- Admin Navigation -->
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Admin" asp-action="Dashboard">
+                                        <i class="bi bi-speedometer2"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" id="menuDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-book"></i> Thực Đơn
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="menuDropdown">
+                                        <li><a class="dropdown-item" asp-controller="Category" asp-action="Index">Danh Mục</a></li>
+                                        <li><a class="dropdown-item" asp-controller="MenuItem" asp-action="Index">Món Ăn</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Menu" asp-action="Index">Xem Thực Đơn</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Table" asp-action="Index">
+                                        <i class="bi bi-grid-3x3"></i> Quản Lý Bàn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Order" asp-action="Index">
+                                        <i class="bi bi-receipt"></i> Hóa Đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Reservation" asp-action="Index">
+                                        <i class="bi bi-calendar-check"></i> Đặt Bàn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Inventory" asp-action="Index">
+                                        <i class="bi bi-box-seam"></i> Kho
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="EmployeeManagement" asp-action="Index">
+                                        <i class="bi bi-people"></i> Nhân Viên
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Revenue" asp-action="Reports">
+                                        <i class="bi bi-graph-up"></i> Doanh Thu
+                                    </a>
+                                </li>
+                            }
+                            else if (role == "NhanVien")
+                            {
+                                <!-- Employee Navigation -->
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Employee" asp-action="Dashboard">
+                                        <i class="bi bi-speedometer2"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">
+                                        <i class="bi bi-book"></i> Thực Đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Table" asp-action="Index">
+                                        <i class="bi bi-grid-3x3"></i> Quản Lý Bàn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-success fw-bold" asp-controller="Order" asp-action="Quick">
+                                        <i class="bi bi-lightning-charge-fill"></i> Đặt Món Nhanh
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Order" asp-action="Index">
+                                        <i class="bi bi-receipt"></i> Hóa Đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Reservation" asp-action="Index">
+                                        <i class="bi bi-calendar-check"></i> Đặt Bàn
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <!-- Customer Navigation -->
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Customer" asp-action="Index">
+                                        <i class="bi bi-house"></i> Trang Chủ
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">
+                                        <i class="bi bi-book"></i> Thực Đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Reservation" asp-action="Create">
+                                        <i class="bi bi-calendar-plus"></i> Đặt Bàn
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                        
+                        <div class="d-flex align-items-center">
+                            <span class="user-info">
+                                <i class="bi bi-person-circle"></i> @userName
+                                @if (role == "Admin")
+                                {
+                                    <span class="badge bg-danger">Quản Lý</span>
+                                }
+                                else if (role == "NhanVien")
+                                {
+                                    <span class="badge bg-primary">Nhân Viên</span>
+                                }
+                            </span>
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-box-arrow-right"></i> Đăng Xuất
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Trang Chủ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="PublicMenu" asp-action="Index">
+                                    <i class="bi bi-book"></i> Xem Thực Đơn
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="PublicReservation" asp-action="Create">
+                                    <i class="bi bi-calendar-plus"></i> Đặt Bàn
+                                </a>
+                            </li>
+                        </ul>
+                        <div>
+                            <a class="btn btn-primary btn-sm" asp-controller="Auth" asp-action="Login">
+                                <i class="bi bi-box-arrow-in-right"></i> Đăng Nhập
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <!-- Display alert messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["WarningMessage"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle"></i> @TempData["WarningMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["InfoMessage"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="bi bi-info-circle"></i> @TempData["InfoMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer text-muted">
+        <div class="container text-center">
+            <p>&copy; 2026 - Hệ Thống Quản Lý Nhà Hàng Lẩu & Nướng</p>
+            <p class="small">
+                <a asp-controller="Home" asp-action="Privacy">Chính Sách Bảo Mật</a>
+            </p>
+        </div>
+    </footer>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

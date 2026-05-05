@@ -1,0 +1,201 @@
+@model RestaurantManagement.ViewModels.UpdateEmployeeAccountViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa tài khoản";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user-cog me-2"></i>Chỉnh sửa tài khoản</h2>
+                <div>
+                    <a href="@Url.Action("Details", new { id = ViewBag.EmployeeId })" class="btn btn-info">
+                        <i class="fas fa-eye me-1"></i>Xem chi tiết
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i>
+                        Chỉnh sửa tài khoản: <strong>@ViewBag.EmployeeName</strong>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditAccount" method="post" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label asp-for="Username" class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập" required>
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                            <div class="form-text">Tên đăng nhập phải là duy nhất trong hệ thống</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Role" class="form-label">Vai trò <span class="text-danger">*</span></label>
+                            @Html.DropDownListFor(m => m.Role, ViewBag.Roles as SelectList, "-- Chọn vai trò --", new { @class = "form-select", required = "required" })
+                            <span asp-validation-for="Role" class="text-danger"></span>
+                            <div class="form-text">Vai trò xác định quyền truy cập của nhân viên trong hệ thống</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TrangThai" class="form-label">Trạng thái tài khoản <span class="text-danger">*</span></label>
+                            <select asp-for="TrangThai" class="form-select" required>
+                                <option value="">-- Chọn trạng thái --</option>
+                                <option value="Hoạt động">Hoạt động</option>
+                                <option value="Vô hiệu hóa">Vô hiệu hóa</option>
+                            </select>
+                            <span asp-validation-for="TrangThai" class="text-danger"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Tài khoản bị vô hiệu hóa sẽ không thể đăng nhập vào hệ thống
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Lưu ý:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Thay đổi vai trò sẽ ảnh hưởng đến quyền truy cập của nhân viên</li>
+                                <li>Vô hiệu hóa tài khoản sẽ ngăn nhân viên đăng nhập</li>
+                                <li>Để thay đổi mật khẩu, vui lòng sử dụng chức năng "Đặt lại mật khẩu"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Details", new { id = ViewBag.EmployeeId })" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Thao tác nhanh</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("ResetPassword", new { id = ViewBag.EmployeeId })" class="btn btn-outline-warning">
+                            <i class="fas fa-key me-1"></i>Đặt lại mật khẩu
+                        </a>
+                        
+                        @if (Model.TrangThai == "Hoạt động")
+                        {
+                            <form asp-action="DeactivateAccount" asp-route-id="@ViewBag.EmployeeId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger w-100" 
+                                        onclick="return confirm('Bạn có chắc chắn muốn vô hiệu hóa tài khoản này?')">
+                                    <i class="fas fa-ban me-1"></i>Vô hiệu hóa tài khoản
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="ActivateAccount" asp-route-id="@ViewBag.EmployeeId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-success w-100">
+                                    <i class="fas fa-check me-1"></i>Kích hoạt tài khoản
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Username availability check
+            var usernameTimeout;
+            var originalUsername = $('#Username').val();
+            
+            $('#Username').on('input', function() {
+                var username = $(this).val();
+                var $input = $(this);
+                var $feedback = $input.siblings('.username-feedback');
+                
+                // Remove existing feedback
+                $feedback.remove();
+                $input.removeClass('is-valid is-invalid');
+                
+                if (username.length >= 3 && username !== originalUsername) {
+                    clearTimeout(usernameTimeout);
+                    usernameTimeout = setTimeout(function() {
+                        $.get('@Url.Action("CheckUsername")', { 
+                            username: username, 
+                            employeeId: @ViewBag.EmployeeId 
+                        })
+                        .done(function(isAvailable) {
+                            if (isAvailable) {
+                                $input.addClass('is-valid');
+                                $input.after('<div class="username-feedback valid-feedback">Tên đăng nhập có thể sử dụng</div>');
+                            } else {
+                                $input.addClass('is-invalid');
+                                $input.after('<div class="username-feedback invalid-feedback">Tên đăng nhập đã được sử dụng</div>');
+                            }
+                        });
+                    }, 500);
+                } else if (username === originalUsername) {
+                    $input.addClass('is-valid');
+                    $input.after('<div class="username-feedback valid-feedback">Tên đăng nhập hiện tại</div>');
+                }
+            });
+
+            // Role change warning
+            var originalRole = $('#Role').val();
+            $('#Role').change(function() {
+                var newRole = $(this).val();
+                if (originalRole !== newRole && originalRole !== '') {
+                    var roleText = newRole === 'Admin' ? 'Quản lý' : 'Nhân viên';
+                    if (!confirm('Bạn có chắc chắn muốn thay đổi vai trò thành "' + roleText + '"? Điều này sẽ ảnh hưởng đến quyền truy cập của nhân viên.')) {
+                        $(this).val(originalRole);
+                    }
+                }
+            });
+
+            // Status change warning
+            var originalStatus = $('#TrangThai').val();
+            $('#TrangThai').change(function() {
+                var newStatus = $(this).val();
+                if (originalStatus !== newStatus && newStatus === 'Vô hiệu hóa') {
+                    if (!confirm('Bạn có chắc chắn muốn vô hiệu hóa tài khoản này? Nhân viên sẽ không thể đăng nhập vào hệ thống.')) {
+                        $(this).val(originalStatus);
+                    }
+                }
+            });
+
+            // Form validation
+            $('form').submit(function(e) {
+                var form = this;
+                if (form.checkValidity() === false) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+
+            // Confirm dangerous actions
+            $('form[asp-action="DeactivateAccount"]').submit(function(e) {
+                if (!confirm('Bạn có chắc chắn muốn vô hiệu hóa tài khoản này? Nhân viên sẽ không thể đăng nhập vào hệ thống.')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+}

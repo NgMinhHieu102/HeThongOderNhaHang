@@ -1,0 +1,209 @@
+@model RestaurantManagement.ViewModels.PaymentSummaryViewModel
+@{
+    ViewData["Title"] = $"Thanh toán đơn hàng #{Model.MaHoaDon}";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-credit-card me-2"></i>Thanh toán đơn hàng #@Model.MaHoaDon</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Order Information -->
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-info-circle me-2"></i>Thông tin đơn hàng</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Mã đơn hàng:</strong></td>
+                                    <td>#@Model.MaHoaDon</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Bàn:</strong></td>
+                                    <td>@Model.TenBan</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Khách hàng:</strong></td>
+                                    <td>@(Model.TenKhachHang ?? "Khách vãng lai")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ngày lập:</strong></td>
+                                    <td>@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Thời gian thanh toán:</strong></td>
+                                    <td>@Model.PaymentTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-money-bill-wave me-2"></i>Phương thức thanh toán</h5>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="Tiền mặt" checked>
+                                    <label class="form-check-label" for="cash">
+                                        <i class="fas fa-money-bill-alt me-2"></i>Tiền mặt
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="card" value="Thẻ">
+                                    <label class="form-check-label" for="card">
+                                        <i class="fas fa-credit-card me-2"></i>Thẻ ngân hàng
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="Chuyển khoản">
+                                    <label class="form-check-label" for="transfer">
+                                        <i class="fas fa-university me-2"></i>Chuyển khoản
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Order Items -->
+                    <h5><i class="fas fa-utensils me-2"></i>Chi tiết đơn hàng</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Món ăn</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>@item.TenMon</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary">@item.SoLuong</span>
+                                        </td>
+                                        <td class="text-end">@item.DonGia.ToString("C0")</td>
+                                        <td class="text-end">@item.ThanhTien.ToString("C0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr />
+
+                    <!-- Payment Summary -->
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-calculator me-2"></i>Tổng kết thanh toán</h5>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td>Tạm tính:</td>
+                                            <td class="text-end">@Model.SubTotal.ToString("C0")</td>
+                                        </tr>
+                                        @if (Model.TaxAmount > 0)
+                                        {
+                                            <tr>
+                                                <td>Thuế VAT (10%):</td>
+                                                <td class="text-end">@Model.TaxAmount.ToString("C0")</td>
+                                            </tr>
+                                        }
+                                        @if (Model.ServiceCharge > 0)
+                                        {
+                                            <tr>
+                                                <td>Phí phục vụ (5%):</td>
+                                                <td class="text-end">@Model.ServiceCharge.ToString("C0")</td>
+                                            </tr>
+                                        }
+                                        @if (Model.DiscountAmount > 0)
+                                        {
+                                            <tr class="text-success">
+                                                <td>Giảm giá:</td>
+                                                <td class="text-end">-@Model.DiscountAmount.ToString("C0")</td>
+                                            </tr>
+                                        }
+                                        <tr class="border-top">
+                                            <td><strong>Tổng cộng:</strong></td>
+                                            <td class="text-end"><strong class="text-success fs-4">@Model.TotalAmount.ToString("C0")</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Details", new { id = Model.MaHoaDon })" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Quay lại
+                        </a>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary me-2" onclick="window.print()">
+                                <i class="fas fa-print me-1"></i>In hóa đơn
+                            </button>
+                            <form method="post" action="@Url.Action("ProcessPayment", new { id = Model.MaHoaDon })" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Xác nhận thanh toán đơn hàng này?')">
+                                    <i class="fas fa-check me-1"></i>Xác nhận thanh toán
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Print styles
+        window.addEventListener('beforeprint', function() {
+            document.body.classList.add('printing');
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('printing');
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        @@media print {
+            .btn, .card-header, nav, footer {
+                display: none !important;
+            }
+            
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+            
+            .container-fluid {
+                padding: 0 !important;
+            }
+            
+            body.printing {
+                font-size: 12px;
+            }
+            
+            .table {
+                font-size: 11px;
+            }
+            
+            .fs-4 {
+                font-size: 1.2rem !important;
+            }
+        }
+    </style>
+}

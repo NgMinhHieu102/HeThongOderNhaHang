@@ -1,0 +1,358 @@
+@model IEnumerable<RestaurantManagement.ViewModels.EmployeePerformanceViewModel>
+@{
+    ViewData["Title"] = "Hiệu suất nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-trophy me-2"></i>Hiệu suất nhân viên</h2>
+                <div>
+                    <a href="@Url.Action("Reports")" class="btn btn-info">
+                        <i class="fas fa-chart-bar me-1"></i>Báo cáo chi tiết
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Bộ lọc thời gian</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="fromDate" class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" id="fromDate" name="fromDate" 
+                           value="@ViewBag.FromDate?.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-3">
+                    <label for="toDate" class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" id="toDate" name="toDate" 
+                           value="@ViewBag.ToDate?.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-3">
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search me-1"></i>Lọc
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="resetDates">
+                            <i class="fas fa-times me-1"></i>Đặt lại
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mt-4">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="setDateRange(7)">7 ngày</button>
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="setDateRange(30)">30 ngày</button>
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="setDateRange(90)">90 ngày</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Performance Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Sum(e => e.TotalOrders)</h4>
+                            <p class="mb-0">Tổng đơn hàng</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-receipt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Sum(e => e.TotalRevenue).ToString("N0")</h4>
+                            <p class="mb-0">Tổng doanh thu (VNĐ)</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@(Model.Any() ? Model.Average(e => e.AverageOrderValue).ToString("N0") : "0")</h4>
+                            <p class="mb-0">Giá trị TB/đơn (VNĐ)</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calculator fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Count()</h4>
+                            <p class="mb-0">Nhân viên hoạt động</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-line me-2"></i>Bảng hiệu suất nhân viên
+                <span class="badge bg-secondary">@Model.Count()</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Xếp hạng</th>
+                                <th>Nhân viên</th>
+                                <th>Vai trò</th>
+                                <th>Đơn hàng</th>
+                                <th>Doanh thu</th>
+                                <th>Giá trị TB/đơn</th>
+                                <th>Đơn/ngày</th>
+                                <th>Đánh giá</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var rank = 1;
+                            }
+                            @foreach (var employee in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if (rank == 1)
+                                            {
+                                                <i class="fas fa-trophy text-warning me-2"></i>
+                                            }
+                                            else if (rank == 2)
+                                            {
+                                                <i class="fas fa-medal text-secondary me-2"></i>
+                                            }
+                                            else if (rank == 3)
+                                            {
+                                                <i class="fas fa-award text-warning me-2"></i>
+                                            }
+                                            else
+                                            {
+                                                <span class="me-3">#@rank</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                @employee.TenNV.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <strong>@employee.TenNV</strong>
+                                                <br><small class="text-muted">NV@employee.MaNV.ToString("D3")</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(employee.VaiTro == "Admin" ? "danger" : "info")">
+                                            @(employee.VaiTro == "Admin" ? "Quản lý" : "Nhân viên")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@employee.TotalOrders</strong>
+                                            @if (employee.OrdersThisPeriod != employee.TotalOrders)
+                                            {
+                                                <br><small class="text-muted">(@employee.OrdersThisPeriod kỳ này)</small>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong class="text-success">@employee.TotalRevenue.ToString("N0")</strong>
+                                            <br><small class="text-muted">VNĐ</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>@employee.AverageOrderValue.ToString("N0")</strong>
+                                        <br><small class="text-muted">VNĐ</small>
+                                    </td>
+                                    <td>
+                                        <strong>@employee.OrdersPerDay.ToString("F1")</strong>
+                                        <br><small class="text-muted">đơn/ngày</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@employee.RatingColor fs-6">
+                                            @employee.PerformanceRating
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("Details", new { id = employee.MaNV })" 
+                                               class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                    onclick="showEmployeeChart(@employee.MaNV, '@employee.TenNV')" 
+                                                    title="Xem biểu đồ">
+                                                <i class="fas fa-chart-line"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không có dữ liệu hiệu suất</h5>
+                    <p class="text-muted">Chưa có dữ liệu hiệu suất trong khoảng thời gian được chọn.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Performance Chart Modal -->
+<div class="modal fade" id="performanceChartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Biểu đồ hiệu suất - <span id="employeeName"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                    <p class="text-muted">Đang tải biểu đồ...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: bold;
+}
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Reset dates
+            $('#resetDates').click(function() {
+                $('#fromDate, #toDate').val('');
+                $('form').submit();
+            });
+
+            // Set date range
+            window.setDateRange = function(days) {
+                var toDate = new Date();
+                var fromDate = new Date();
+                fromDate.setDate(toDate.getDate() - days);
+                
+                $('#fromDate').val(fromDate.toISOString().split('T')[0]);
+                $('#toDate').val(toDate.toISOString().split('T')[0]);
+            };
+
+            // Show employee performance chart
+            window.showEmployeeChart = function(employeeId, employeeName) {
+                $('#employeeName').text(employeeName);
+                $('#performanceChartModal').modal('show');
+                
+                // In a real application, you would load chart data via AJAX
+                setTimeout(function() {
+                    $('#performanceChartModal .modal-body').html(`
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Biểu đồ hiệu suất chi tiết cho nhân viên <strong>${employeeName}</strong> sẽ được hiển thị ở đây.
+                            <br><br>
+                            Có thể bao gồm:
+                            <ul class="mb-0 mt-2">
+                                <li>Biểu đồ doanh thu theo thời gian</li>
+                                <li>Số lượng đơn hàng theo ngày</li>
+                                <li>Xu hướng hiệu suất</li>
+                                <li>So sánh với trung bình nhóm</li>
+                            </ul>
+                        </div>
+                    `);
+                }, 1000);
+            };
+
+            // Auto-submit form when dates change
+            $('#fromDate, #toDate').change(function() {
+                // Optional: auto-submit after both dates are selected
+                if ($('#fromDate').val() && $('#toDate').val()) {
+                    // Uncomment to enable auto-submit
+                    // $('form').submit();
+                }
+            });
+
+            // Validate date range
+            $('form').submit(function(e) {
+                var fromDate = new Date($('#fromDate').val());
+                var toDate = new Date($('#toDate').val());
+                
+                if ($('#fromDate').val() && $('#toDate').val() && fromDate > toDate) {
+                    e.preventDefault();
+                    alert('Ngày bắt đầu không thể lớn hơn ngày kết thúc.');
+                    return false;
+                }
+            });
+
+            // Highlight top performers
+            $('tbody tr').each(function(index) {
+                if (index < 3) {
+                    $(this).addClass('table-warning');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,195 @@
+@model RestaurantManagement.ViewModels.RevenueTrendViewModel
+@{
+    ViewData["Title"] = "Xu hướng doanh thu";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-area me-2"></i>Xu hướng doanh thu</h2>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Range Selector -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>Xem
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model != null && Model.DailyData != null && Model.DailyData.Any())
+    {
+        <!-- Trend Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h6 class="mb-2">Xu hướng</h6>
+                        <h3>
+                            @if (Model.TrendDirection == "up")
+                            {
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Tăng</span>
+                            }
+                            else if (Model.TrendDirection == "down")
+                            {
+                                <i class="fas fa-arrow-down"></i>
+                                <span>Giảm</span>
+                            }
+                            else
+                            {
+                                <i class="fas fa-minus"></i>
+                                <span>Ổn định</span>
+                            }
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h6 class="mb-2">Hệ số tương quan</h6>
+                        <h3>@Model.CorrelationCoefficient.ToString("F2")</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h6 class="mb-2">Độ dốc xu hướng</h6>
+                        <h3>@Model.TrendSlope.ToString("N0")</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h6 class="mb-2">Dự báo ngày tiếp theo</h6>
+                        <h3>@Model.PredictedNextDayRevenue.ToString("N0")</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Chart -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Biểu đồ xu hướng</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trendChart" height="80"></canvas>
+            </div>
+        </div>
+
+        <!-- Daily Data Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-table me-2"></i>Chi tiết theo ngày (10 ngày gần nhất)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Thứ</th>
+                                <th>Doanh thu</th>
+                                <th>Đơn hàng</th>
+                                <th>Giá trị TB/đơn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var day in Model.DailyData.OrderByDescending(d => d.Date).Take(10))
+                            {
+                                <tr>
+                                    <td>@day.FormattedDate</td>
+                                    <td>@day.DayOfWeek</td>
+                                    <td class="text-success fw-bold">@day.TotalRevenue.ToString("N0") VNĐ</td>
+                                    <td>@day.TotalOrders</td>
+                                    <td>@day.AverageOrderValue.ToString("N0") VNĐ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>Không có dữ liệu cho khoảng thời gian đã chọn
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @if (Model != null && Model.DailyData != null && Model.DailyData.Any())
+    {
+        <script>
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            const trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailyData.OrderBy(d => d.Date).Select(d => d.FormattedDate))),
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailyData.OrderBy(d => d.Date).Select(d => d.TotalRevenue))),
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' VNĐ';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN') + ' VNĐ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

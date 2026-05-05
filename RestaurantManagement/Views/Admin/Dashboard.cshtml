@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Dashboard Quản lý";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard Quản lý</h2>
+                <div>
+                    <span class="text-muted">Xin chào, </span>
+                    <strong>@ViewBag.UserName</strong>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline ms-3">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-sign-out-alt me-1"></i>Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>150</h4>
+                            <p class="mb-0">Tổng đơn hàng</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-receipt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>25.5M</h4>
+                            <p class="mb-0">Doanh thu</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>20</h4>
+                            <p class="mb-0">Bàn trống</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chair fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>5</h4>
+                            <p class="mb-0">Nhân viên</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Functions -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Quản lý danh mục & món ăn</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý danh mục món ăn và thực đơn nhà hàng</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Categories", "Admin")" class="btn btn-outline-primary">
+                            <i class="fas fa-tags me-1"></i>Quản lý danh mục
+                        </a>
+                        <a href="@Url.Action("MenuItems", "Admin")" class="btn btn-outline-primary">
+                            <i class="fas fa-utensils me-1"></i>Quản lý món ăn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Quản lý nhân viên</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý thông tin và tài khoản nhân viên</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Index", "EmployeeManagement")" class="btn btn-outline-success">
+                            <i class="fas fa-user-cog me-1"></i>Quản lý nhân viên
+                        </a>
+                        <a href="@Url.Action("Performance", "EmployeeManagement")" class="btn btn-success">
+                            <i class="fas fa-trophy me-1"></i>Hiệu suất
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-warehouse me-2"></i>Quản lý kho</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý nguyên liệu và vật tư nhà hàng</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Index", "Inventory")" class="btn btn-outline-info">
+                            <i class="fas fa-boxes me-1"></i>Quản lý kho
+                        </a>
+                        <a href="@Url.Action("LowStock", "Inventory")" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Hàng sắp hết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Báo cáo doanh thu</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem báo cáo doanh thu và thống kê kinh doanh</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Index", "Revenue")" class="btn btn-outline-warning">
+                            <i class="fas fa-chart-bar me-1"></i>Quản lý doanh thu
+                        </a>
+                        <a href="@Url.Action("Dashboard", "Revenue")" class="btn btn-warning">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard doanh thu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Chức năng nhân viên</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Truy cập các chức năng dành cho nhân viên</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Dashboard", "Employee")" class="btn btn-outline-secondary">
+                            <i class="fas fa-user me-1"></i>Chế độ nhân viên
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

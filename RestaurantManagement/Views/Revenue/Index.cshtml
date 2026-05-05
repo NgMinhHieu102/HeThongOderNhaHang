@@ -1,0 +1,222 @@
+@model RestaurantManagement.ViewModels.RevenueDashboardViewModel
+@{
+    ViewData["Title"] = "Quản lý doanh thu";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar me-2"></i>Quản lý doanh thu</h2>
+                <div>
+                    <a href="@Url.Action("Dashboard")" class="btn btn-primary">
+                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                    </a>
+                    <a href="@Url.Action("Reports")" class="btn btn-success">
+                        <i class="fas fa-file-alt me-1"></i>Báo cáo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Today.TotalRevenue.ToString("N0")</h3>
+                    <p class="mb-0">Doanh thu hôm nay (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Today.TotalOrders</h3>
+                    <p class="mb-0">Đơn hàng hôm nay</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Today.AverageOrderValue.ToString("N0")</h3>
+                    <p class="mb-0">Giá trị TB/đơn (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.ThisMonth.TotalRevenue.ToString("N0")</h3>
+                    <p class="mb-0">Doanh thu tháng (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Management Functions -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Báo cáo theo thời gian</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem báo cáo doanh thu theo ngày, tháng và khoảng thời gian</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Daily")" class="btn btn-outline-primary">
+                            <i class="fas fa-calendar-day me-1"></i>Báo cáo ngày
+                        </a>
+                        <a href="@Url.Action("Monthly")" class="btn btn-outline-primary">
+                            <i class="fas fa-calendar-alt me-1"></i>Báo cáo tháng
+                        </a>
+                        <a href="@Url.Action("Analytics")" class="btn btn-primary">
+                            <i class="fas fa-analytics me-1"></i>Phân tích chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Hiệu suất bán hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Phân tích món ăn bán chạy, danh mục và hiệu suất nhân viên</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("TopItems")" class="btn btn-outline-success">
+                            <i class="fas fa-star me-1"></i>Món bán chạy
+                        </a>
+                        <a href="@Url.Action("Categories")" class="btn btn-outline-success">
+                            <i class="fas fa-tags me-1"></i>Theo danh mục
+                        </a>
+                        <a href="@Url.Action("Employees")" class="btn btn-success">
+                            <i class="fas fa-users me-1"></i>Hiệu suất NV
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Phân tích nâng cao</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xu hướng, so sánh kỳ và dự báo doanh thu</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Trends")" class="btn btn-outline-info">
+                            <i class="fas fa-chart-area me-1"></i>Xu hướng
+                        </a>
+                        <a href="@Url.Action("Comparison")" class="btn btn-outline-info">
+                            <i class="fas fa-balance-scale me-1"></i>So sánh kỳ
+                        </a>
+                        <a href="@Url.Action("Forecast")" class="btn btn-info">
+                            <i class="fas fa-crystal-ball me-1"></i>Dự báo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Phương thức thanh toán</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Phân tích doanh thu theo phương thức thanh toán</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("PaymentMethods")" class="btn btn-outline-warning">
+                            <i class="fas fa-money-bill-wave me-1"></i>Xem phân tích
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-export me-2"></i>Xuất báo cáo</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Tạo và xuất báo cáo doanh thu chi tiết</p>
+                    <div class="d-grid">
+                        <a href="@Url.Action("Reports")" class="btn btn-outline-secondary">
+                            <i class="fas fa-file-alt me-1"></i>Tạo báo cáo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Performance Summary -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>Tóm tắt hiệu suất 7 ngày gần đây
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Last7Days.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Thứ</th>
+                                <th>Doanh thu</th>
+                                <th>Đơn hàng</th>
+                                <th>Giá trị TB/đơn</th>
+                                <th>Khách hàng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var day in Model.Last7Days.OrderByDescending(d => d.Date))
+                            {
+                                <tr>
+                                    <td>@day.FormattedDate</td>
+                                    <td>@day.DayOfWeek</td>
+                                    <td class="text-success fw-bold">@day.TotalRevenue.ToString("N0") VNĐ</td>
+                                    <td>@day.TotalOrders</td>
+                                    <td>@day.AverageOrderValue.ToString("N0") VNĐ</td>
+                                    <td>@day.TotalCustomers</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Chưa có dữ liệu doanh thu</h5>
+                    <p class="text-muted">Dữ liệu sẽ được hiển thị khi có đơn hàng được thanh toán.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Auto-refresh every 5 minutes
+            setInterval(function() {
+                location.reload();
+            }, 300000);
+
+            // Add tooltips
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        });
+    </script>
+}

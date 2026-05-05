@@ -1,0 +1,234 @@
+@model RestaurantManagement.ViewModels.CreateEmployeeViewModel
+@{
+    ViewData["Title"] = "Thêm nhân viên mới";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user-plus me-2"></i>Thêm nhân viên mới</h2>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin cơ bản</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="TenNV" class="form-label">Tên nhân viên <span class="text-danger">*</span></label>
+                                    <input asp-for="TenNV" class="form-control" placeholder="Nhập tên nhân viên" required>
+                                    <span asp-validation-for="TenNV" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="VaiTro" class="form-label">Vai trò <span class="text-danger">*</span></label>
+                                    @Html.DropDownListFor(m => m.VaiTro, ViewBag.Roles as SelectList, "-- Chọn vai trò --", new { @class = "form-select", required = "required" })
+                                    <span asp-validation-for="VaiTro" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="SoDienThoai" class="form-label">Số điện thoại</label>
+                                    <input asp-for="SoDienThoai" class="form-control" placeholder="Nhập số điện thoại">
+                                    <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="form-label">Email</label>
+                                    <input asp-for="Email" class="form-control" placeholder="Nhập email">
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="NgaySinh" class="form-label">Ngày sinh</label>
+                                    <input asp-for="NgaySinh" class="form-control" type="date">
+                                    <span asp-validation-for="NgaySinh" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="NgayVaoLam" class="form-label">Ngày vào làm <span class="text-danger">*</span></label>
+                                    <input asp-for="NgayVaoLam" class="form-control" type="date" required>
+                                    <span asp-validation-for="NgayVaoLam" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DiaChi" class="form-label">Địa chỉ</label>
+                            <textarea asp-for="DiaChi" class="form-control" rows="2" placeholder="Nhập địa chỉ"></textarea>
+                            <span asp-validation-for="DiaChi" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-user-cog me-2"></i>Tài khoản đăng nhập</h5>
+                            <div class="form-check form-switch">
+                                <input asp-for="CreateAccount" class="form-check-input" type="checkbox" id="createAccountSwitch">
+                                <label class="form-check-label" for="createAccountSwitch">
+                                    Tạo tài khoản ngay
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body" id="accountSection">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Bạn có thể tạo tài khoản đăng nhập ngay hoặc tạo sau trong phần quản lý nhân viên.
+                        </div>
+
+                        <div id="accountFields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="Username" class="form-label">Tên đăng nhập</label>
+                                        <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập">
+                                        <span asp-validation-for="Username" class="text-danger"></span>
+                                        <div class="form-text">Tên đăng nhập phải là duy nhất trong hệ thống</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="Password" class="form-label">Mật khẩu</label>
+                                        <input asp-for="Password" class="form-control" type="password" placeholder="Nhập mật khẩu">
+                                        <span asp-validation-for="Password" class="text-danger"></span>
+                                        <div class="form-text">Mật khẩu phải có ít nhất 6 ký tự</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                                <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Nhập lại mật khẩu">
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Thêm nhân viên
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Toggle account fields based on checkbox
+            function toggleAccountFields() {
+                var createAccount = $('#createAccountSwitch').is(':checked');
+                if (createAccount) {
+                    $('#accountFields').show();
+                    $('#Username, #Password, #ConfirmPassword').attr('required', true);
+                } else {
+                    $('#accountFields').hide();
+                    $('#Username, #Password, #ConfirmPassword').removeAttr('required').val('');
+                }
+            }
+
+            // Initialize
+            toggleAccountFields();
+
+            // Handle checkbox change
+            $('#createAccountSwitch').change(function() {
+                toggleAccountFields();
+            });
+
+            // Username availability check
+            var usernameTimeout;
+            $('#Username').on('input', function() {
+                var username = $(this).val();
+                var $input = $(this);
+                var $feedback = $input.siblings('.username-feedback');
+                
+                // Remove existing feedback
+                $feedback.remove();
+                $input.removeClass('is-valid is-invalid');
+                
+                if (username.length >= 3) {
+                    clearTimeout(usernameTimeout);
+                    usernameTimeout = setTimeout(function() {
+                        $.get('@Url.Action("CheckUsername")', { username: username })
+                            .done(function(isAvailable) {
+                                if (isAvailable) {
+                                    $input.addClass('is-valid');
+                                    $input.after('<div class="username-feedback valid-feedback">Tên đăng nhập có thể sử dụng</div>');
+                                } else {
+                                    $input.addClass('is-invalid');
+                                    $input.after('<div class="username-feedback invalid-feedback">Tên đăng nhập đã được sử dụng</div>');
+                                }
+                            });
+                    }, 500);
+                }
+            });
+
+            // Form validation
+            $('form').submit(function(e) {
+                var form = this;
+                if (form.checkValidity() === false) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+
+            // Auto-generate username from employee name
+            $('#TenNV').on('input', function() {
+                if ($('#createAccountSwitch').is(':checked') && $('#Username').val() === '') {
+                    var name = $(this).val();
+                    var username = name.toLowerCase()
+                        .replace(/[àáạảãâầấậẩẫăằắặẳẵ]/g, 'a')
+                        .replace(/[èéẹẻẽêềếệểễ]/g, 'e')
+                        .replace(/[ìíịỉĩ]/g, 'i')
+                        .replace(/[òóọỏõôồốộổỗơờớợởỡ]/g, 'o')
+                        .replace(/[ùúụủũưừứựửữ]/g, 'u')
+                        .replace(/[ỳýỵỷỹ]/g, 'y')
+                        .replace(/đ/g, 'd')
+                        .replace(/[^a-z0-9]/g, '')
+                        .substring(0, 20);
+                    
+                    if (username) {
+                        $('#Username').val(username).trigger('input');
+                    }
+                }
+            });
+        });
+    </script>
+}

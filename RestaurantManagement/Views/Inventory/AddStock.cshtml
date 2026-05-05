@@ -1,0 +1,124 @@
+@model RestaurantManagement.ViewModels.StockUpdateViewModel
+@{
+    ViewData["Title"] = "Nhập thêm hàng";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Nhập thêm hàng</h4>
+                    <p class="mb-0">@ViewBag.ItemInfo</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddStock" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="mb-3">
+                            <label asp-for="SoLuong" class="form-label">Số lượng nhập thêm <span class="text-danger">*</span></label>
+                            <input asp-for="SoLuong" class="form-control" type="number" min="1" placeholder="Nhập số lượng" />
+                            <span asp-validation-for="SoLuong" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GiaNhapMoi" class="form-label">Giá nhập mới</label>
+                            <div class="input-group">
+                                <input asp-for="GiaNhapMoi" class="form-control" type="number" step="0.01" min="0" placeholder="Giá nhập mới" />
+                                <span class="input-group-text">₫</span>
+                            </div>
+                            <span asp-validation-for="GiaNhapMoi" class="text-danger"></span>
+                            <div class="form-text">Để trống nếu giữ nguyên giá cũ</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NhaCungCapMoi" class="form-label">Nhà cung cấp</label>
+                            <input asp-for="NhaCungCapMoi" class="form-control" placeholder="Nhà cung cấp" />
+                            <span asp-validation-for="NhaCungCapMoi" class="text-danger"></span>
+                            <div class="form-text">Để trống nếu giữ nguyên nhà cung cấp cũ</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LyDo" class="form-label">Lý do nhập hàng <span class="text-danger">*</span></label>
+                            <textarea asp-for="LyDo" class="form-control" rows="3" placeholder="Nhập lý do nhập hàng..."></textarea>
+                            <span asp-validation-for="LyDo" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Thông tin nhập hàng:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Số lượng sẽ được cộng thêm vào kho hiện tại</li>
+                                <li>Giá nhập mới sẽ thay thế giá cũ (nếu có)</li>
+                                <li>Ngày nhập sẽ được cập nhật thành hôm nay</li>
+                                <li>Trạng thái sẽ tự động chuyển thành "Còn hàng"</li>
+                            </ul>
+                        </div>
+
+                        <div id="calculationSummary" class="card bg-light" style="display: none;">
+                            <div class="card-body">
+                                <h6 class="card-title">Tóm tắt nhập hàng</h6>
+                                <table class="table table-borderless table-sm mb-0">
+                                    <tr>
+                                        <td>Số lượng nhập:</td>
+                                        <td class="text-end" id="addQuantity">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Giá nhập/đơn vị:</td>
+                                        <td class="text-end" id="unitPrice">-</td>
+                                    </tr>
+                                    <tr class="border-top">
+                                        <td><strong>Tổng giá trị nhập:</strong></td>
+                                        <td class="text-end"><strong id="totalValue" class="text-success">-</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Details", new { id = ViewBag.ItemId })" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-warning me-2">
+                                    <i class="fas fa-undo me-1"></i>Đặt lại
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check me-1"></i>Xác nhận nhập hàng
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            function updateCalculation() {
+                var quantity = parseInt($('#SoLuong').val()) || 0;
+                var price = parseFloat($('#GiaNhapMoi').val()) || 0;
+                
+                if (quantity > 0) {
+                    $('#addQuantity').text(quantity);
+                    $('#unitPrice').text(new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price));
+                    $('#totalValue').text(new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(quantity * price));
+                    $('#calculationSummary').show();
+                } else {
+                    $('#calculationSummary').hide();
+                }
+            }
+
+            $('#SoLuong, #GiaNhapMoi').on('input', updateCalculation);
+
+            // Set default reason
+            $('#LyDo').val('Nhập hàng bổ sung');
+        });
+    </script>
+}

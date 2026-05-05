@@ -1,0 +1,100 @@
+@model RestaurantManagement.ViewModels.RevenueForecastViewModel
+@{
+    ViewData["Title"] = "Dự báo doanh thu";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-crystal-ball me-2"></i>Dự báo doanh thu</h2>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        Dự báo dựa trên dữ liệu lịch sử và xu hướng. Phương pháp: @Model.ForecastMethod
+    </div>
+
+    <!-- Summary Card -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TotalForecastedRevenue.ToString("N0")</h3>
+                    <p class="mb-0">Tổng dự báo (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.ForecastDays</h3>
+                    <p class="mb-0">Số ngày dự báo</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.ConfidenceLevel.ToString("F1")%</h3>
+                    <p class="mb-0">Độ tin cậy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Forecasts != null && Model.Forecasts.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Thứ</th>
+                                <th>Dự báo doanh thu</th>
+                                <th>Khoảng tin cậy</th>
+                                <th>Độ tin cậy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var forecast in Model.Forecasts)
+                            {
+                                <tr>
+                                    <td>@forecast.Date.ToString("dd/MM/yyyy")</td>
+                                    <td>@forecast.Date.ToString("dddd", new System.Globalization.CultureInfo("vi-VN"))</td>
+                                    <td class="text-primary fw-bold">@forecast.ForecastedRevenue.ToString("N0") VNĐ</td>
+                                    <td class="text-muted">
+                                        @forecast.LowerBound.ToString("N0") - @forecast.UpperBound.ToString("N0") VNĐ
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" role="progressbar" 
+                                                 style="width: @forecast.Confidence%"
+                                                 aria-valuenow="@forecast.Confidence" aria-valuemin="0" aria-valuemax="100">
+                                                @forecast.Confidence.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Chưa đủ dữ liệu để dự báo</h5>
+                </div>
+            }
+        </div>
+    </div>
+</div>

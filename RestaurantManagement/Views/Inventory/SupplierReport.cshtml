@@ -1,0 +1,136 @@
+@model IEnumerable<RestaurantManagement.Models.Kho>
+@{
+    ViewData["Title"] = "Báo cáo nhà cung cấp";
+    var supplier = ViewBag.Supplier as string;
+    var supplierValue = (decimal)ViewBag.SupplierValue;
+    var itemCount = (int)ViewBag.ItemCount;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-building me-2"></i>Báo cáo nhà cung cấp: @supplier</h2>
+                <a href="@Url.Action("Reports")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+
+            <!-- Supplier Summary -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-boxes fa-3x text-primary mb-2"></i>
+                            <h3 class="mb-0">@itemCount</h3>
+                            <p class="text-muted mb-0">Số mặt hàng</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-money-bill-wave fa-3x text-success mb-2"></i>
+                            <h3 class="mb-0">@supplierValue.ToString("C0")</h3>
+                            <p class="text-muted mb-0">Tổng giá trị</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-calculator fa-3x text-info mb-2"></i>
+                            <h3 class="mb-0">@((itemCount > 0 ? supplierValue / itemCount : 0).ToString("C0"))</h3>
+                            <p class="text-muted mb-0">Giá trị TB/mặt hàng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items from Supplier -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Danh sách nguyên liệu</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Nguyên liệu</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Giá nhập</th>
+                                        <th class="text-end">Tổng giá trị</th>
+                                        <th>Ngày nhập</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        var isLowStock = item.SoLuong <= 10 && item.TrangThai != "Ngừng kinh doanh";
+                                        var daysInStock = (DateTime.Now - item.NgayNhap).Days;
+                                        
+                                        <tr class="@(isLowStock ? "table-warning" : "")">
+                                            <td>
+                                                <strong>@item.TenNguyenLieu</strong>
+                                                <br><small class="text-muted">@item.DonViTinh</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-@(item.SoLuong == 0 ? "danger" : item.SoLuong <= 10 ? "warning" : "success")">
+                                                    @item.SoLuong
+                                                </span>
+                                            </td>
+                                            <td class="text-end">@item.GiaNhap.ToString("C0")</td>
+                                            <td class="text-end">
+                                                <strong>@((item.SoLuong * item.GiaNhap).ToString("C0"))</strong>
+                                            </td>
+                                            <td>
+                                                @item.NgayNhap.ToString("dd/MM/yyyy")
+                                                <br><small class="text-muted">@daysInStock ngày</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-@(item.TrangThai == "Còn hàng" ? "success" : item.TrangThai == "Hết hàng" ? "danger" : "warning")">
+                                                    @item.TrangThai
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Details", new { id = item.MaKho })" 
+                                                       class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("Edit", new { id = item.MaKho })" 
+                                                       class="btn btn-sm btn-outline-warning" title="Chỉnh sửa">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Tổng cộng:</strong></td>
+                                        <td class="text-end"><strong>@supplierValue.ToString("C0")</strong></td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không có nguyên liệu nào từ nhà cung cấp này</h5>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,167 @@
+@model RestaurantManagement.ViewModels.UpdateEmployeeViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user-edit me-2"></i>Chỉnh sửa nhân viên</h2>
+                <div>
+                    <a href="@Url.Action("Details", new { id = ViewBag.EmployeeId })" class="btn btn-info">
+                        <i class="fas fa-eye me-1"></i>Xem chi tiết
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin cơ bản</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="TenNV" class="form-label">Tên nhân viên <span class="text-danger">*</span></label>
+                                    <input asp-for="TenNV" class="form-control" placeholder="Nhập tên nhân viên" required>
+                                    <span asp-validation-for="TenNV" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="VaiTro" class="form-label">Vai trò <span class="text-danger">*</span></label>
+                                    @Html.DropDownListFor(m => m.VaiTro, ViewBag.Roles as SelectList, "-- Chọn vai trò --", new { @class = "form-select", required = "required" })
+                                    <span asp-validation-for="VaiTro" class="text-danger"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Thay đổi vai trò sẽ cập nhật quyền truy cập của tài khoản (nếu có)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="SoDienThoai" class="form-label">Số điện thoại</label>
+                                    <input asp-for="SoDienThoai" class="form-control" placeholder="Nhập số điện thoại">
+                                    <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="form-label">Email</label>
+                                    <input asp-for="Email" class="form-control" placeholder="Nhập email">
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="NgaySinh" class="form-label">Ngày sinh</label>
+                                    <input asp-for="NgaySinh" class="form-control" type="date">
+                                    <span asp-validation-for="NgaySinh" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="NgayVaoLam" class="form-label">Ngày vào làm <span class="text-danger">*</span></label>
+                                    <input asp-for="NgayVaoLam" class="form-control" type="date" required>
+                                    <span asp-validation-for="NgayVaoLam" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DiaChi" class="form-label">Địa chỉ</label>
+                            <textarea asp-for="DiaChi" class="form-control" rows="2" placeholder="Nhập địa chỉ"></textarea>
+                            <span asp-validation-for="DiaChi" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Details", new { id = ViewBag.EmployeeId })" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Cập nhật
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('form').submit(function(e) {
+                var form = this;
+                if (form.checkValidity() === false) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+
+            // Role change warning
+            var originalRole = $('#VaiTro').val();
+            $('#VaiTro').change(function() {
+                var newRole = $(this).val();
+                if (originalRole !== newRole && originalRole !== '') {
+                    var roleText = newRole === 'Admin' ? 'Quản lý' : 'Nhân viên';
+                    if (confirm('Bạn có chắc chắn muốn thay đổi vai trò thành "' + roleText + '"? Điều này sẽ ảnh hưởng đến quyền truy cập của nhân viên.')) {
+                        // Continue with change
+                    } else {
+                        $(this).val(originalRole);
+                    }
+                }
+            });
+
+            // Date validation
+            $('#NgayVaoLam').change(function() {
+                var selectedDate = new Date($(this).val());
+                var today = new Date();
+                
+                if (selectedDate > today) {
+                    alert('Ngày vào làm không thể là ngày trong tương lai.');
+                    $(this).focus();
+                }
+            });
+
+            $('#NgaySinh').change(function() {
+                var selectedDate = new Date($(this).val());
+                var today = new Date();
+                var minAge = new Date();
+                minAge.setFullYear(today.getFullYear() - 16); // Minimum age 16
+                
+                if (selectedDate > today) {
+                    alert('Ngày sinh không thể là ngày trong tương lai.');
+                    $(this).focus();
+                } else if (selectedDate > minAge) {
+                    alert('Nhân viên phải ít nhất 16 tuổi.');
+                    $(this).focus();
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,63 @@
+@model RestaurantManagement.ViewModels.UpdateOrderItemViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa món ăn";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa món ăn</h4>
+                    <p class="mb-0 text-muted">@ViewBag.ItemInfo</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditItem" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="mb-3">
+                            <label asp-for="SoLuong" class="form-label">Số lượng <span class="text-danger">*</span></label>
+                            <input asp-for="SoLuong" class="form-control" type="number" min="1" max="99" required />
+                            <span asp-validation-for="SoLuong" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GhiChu" class="form-label">Ghi chú món</label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="3" placeholder="Ghi chú đặc biệt cho món ăn..."></textarea>
+                            <span asp-validation-for="GhiChu" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Lưu ý:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Chỉ có thể chỉnh sửa số lượng và ghi chú</li>
+                                <li>Không thể thay đổi món ăn đã chọn</li>
+                                <li>Giá món sẽ được tính theo giá hiện tại</li>
+                            </ul>
+                        </div>
+
+                        <hr />
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Details", new { id = ViewBag.OrderId })" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-warning me-2">
+                                    <i class="fas fa-undo me-1"></i>Đặt lại
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Cập nhật
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

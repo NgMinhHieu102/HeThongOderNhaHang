@@ -1,0 +1,111 @@
+﻿@model RestaurantManagement.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Lỗi";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Đã xảy ra lỗi
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Lỗi:</strong> @ViewBag.ErrorMessage
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Xin lỗi!</strong> Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model?.RequestId))
+                    {
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <strong>Mã lỗi:</strong> @Model.RequestId
+                            </small>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a href="javascript:history.back()" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i>
+                            Quay lại
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                            <i class="fas fa-home"></i>
+                            Trang chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.ShowValidationErrors == true && ViewData.ModelState != null && !ViewData.ModelState.IsValid)
+{
+    <div class="container mt-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Chi tiết lỗi
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var modelError in ViewData.ModelState)
+                            {
+                                foreach (var error in modelError.Value.Errors)
+                                {
+                                    <li class="text-danger">
+                                        <i class="fas fa-times-circle"></i>
+                                        @(string.IsNullOrEmpty(error.ErrorMessage) ? "Giá trị không hợp lệ" : error.ErrorMessage)
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .alert {
+        border-left: 4px solid;
+    }
+    
+    .alert-danger {
+        border-left-color: #dc3545;
+    }
+    
+    .alert-warning {
+        border-left-color: #ffc107;
+    }
+    
+    .btn {
+        margin-right: 10px;
+    }
+    
+    .fas {
+        margin-right: 5px;
+    }
+</style>

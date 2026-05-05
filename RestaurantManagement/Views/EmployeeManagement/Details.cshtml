@@ -1,0 +1,280 @@
+@model RestaurantManagement.ViewModels.EmployeeDetailsViewModel
+@{
+    ViewData["Title"] = "Chi tiết nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user me-2"></i>Chi tiết nhân viên</h2>
+                <div>
+                    @if (Model.CanEdit)
+                    {
+                        <a href="@Url.Action("Edit", new { id = Model.MaNV })" class="btn btn-primary">
+                            <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                        </a>
+                    }
+                    @if (!Model.HasAccount && Model.CanManageAccount)
+                    {
+                        <a href="@Url.Action("CreateAccount", new { id = Model.MaNV })" class="btn btn-success">
+                            <i class="fas fa-user-plus me-1"></i>Tạo tài khoản
+                        </a>
+                    }
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Employee Information -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin cá nhân</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Mã nhân viên</label>
+                                <div class="fw-bold">NV@Model.MaNV.ToString("D3")</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Tên nhân viên</label>
+                                <div class="fw-bold">@Model.TenNV</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Vai trò</label>
+                                <div>
+                                    <span class="badge bg-@(Model.VaiTro == "Admin" ? "danger" : "info") fs-6">
+                                        @(Model.VaiTro == "Admin" ? "Quản lý" : "Nhân viên")
+                                    </span>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.SoDienThoai))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Số điện thoại</label>
+                                    <div class="fw-bold">@Model.SoDienThoai</div>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            @if (!string.IsNullOrEmpty(Model.Email))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Email</label>
+                                    <div class="fw-bold">@Model.Email</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.DiaChi))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Địa chỉ</label>
+                                    <div class="fw-bold">@Model.DiaChi</div>
+                                </div>
+                            }
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Ngày vào làm</label>
+                                <div class="fw-bold">@Model.NgayVaoLam.ToString("dd/MM/yyyy")</div>
+                                <small class="text-muted">@Model.WorkDays ngày làm việc</small>
+                            </div>
+                            @if (Model.NgaySinh.HasValue)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Ngày sinh</label>
+                                    <div class="fw-bold">@Model.NgaySinh.Value.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@Model.Age tuổi</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-user-cog me-2"></i>Thông tin tài khoản</h5>
+                    @if (Model.HasAccount && Model.CanManageAccount)
+                    {
+                        <div class="btn-group" role="group">
+                            <a href="@Url.Action("EditAccount", new { id = Model.MaNV })" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                            </a>
+                            <a href="@Url.Action("ResetPassword", new { id = Model.MaNV })" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-key me-1"></i>Đặt lại mật khẩu
+                            </a>
+                            @if (Model.IsActive)
+                            {
+                                <form asp-action="DeactivateAccount" asp-route-id="@Model.MaNV" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Bạn có chắc chắn muốn vô hiệu hóa tài khoản này?')">
+                                        <i class="fas fa-ban me-1"></i>Vô hiệu hóa
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="ActivateAccount" asp-route-id="@Model.MaNV" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-check me-1"></i>Kích hoạt
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (Model.HasAccount)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Tên đăng nhập</label>
+                                    <div class="fw-bold">@Model.Username</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Trạng thái tài khoản</label>
+                                    <div>
+                                        <span class="badge bg-@Model.StatusColor fs-6">
+                                            <i class="fas fa-@Model.StatusIcon me-1"></i>
+                                            @Model.AccountStatus
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <i class="fas fa-user-slash fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-3">Nhân viên chưa có tài khoản đăng nhập</p>
+                            @if (Model.CanManageAccount)
+                            {
+                                <a href="@Url.Action("CreateAccount", new { id = Model.MaNV })" class="btn btn-success">
+                                    <i class="fas fa-user-plus me-1"></i>Tạo tài khoản
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Statistics -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Hiệu suất làm việc</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-1">@Model.TotalOrders</h4>
+                                <small class="text-muted">Tổng đơn hàng</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success mb-1">@Model.TotalRevenue.ToString("N0")</h4>
+                            <small class="text-muted">Tổng doanh thu (VNĐ)</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-info mb-1">@Model.OrdersThisMonth</h4>
+                                <small class="text-muted">Đơn tháng này</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-warning mb-1">@Model.RevenueThisMonth.ToString("N0")</h4>
+                            <small class="text-muted">Doanh thu tháng (VNĐ)</small>
+                        </div>
+                    </div>
+                    
+                    @if (Model.TotalOrders > 0)
+                    {
+                        <hr>
+                        <div class="text-center">
+                            <h5 class="text-primary">@Model.AverageOrderValue.ToString("N0") VNĐ</h5>
+                            <small class="text-muted">Giá trị đơn hàng trung bình</small>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Thao tác nhanh</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if (Model.CanEdit)
+                        {
+                            <a href="@Url.Action("Edit", new { id = Model.MaNV })" class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i>Chỉnh sửa thông tin
+                            </a>
+                        }
+                        
+                        @if (Model.HasAccount && Model.CanManageAccount)
+                        {
+                            <a href="@Url.Action("EditAccount", new { id = Model.MaNV })" class="btn btn-outline-warning">
+                                <i class="fas fa-user-cog me-1"></i>Quản lý tài khoản
+                            </a>
+                            <a href="@Url.Action("ResetPassword", new { id = Model.MaNV })" class="btn btn-outline-info">
+                                <i class="fas fa-key me-1"></i>Đặt lại mật khẩu
+                            </a>
+                        }
+                        else if (!Model.HasAccount && Model.CanManageAccount)
+                        {
+                            <a href="@Url.Action("CreateAccount", new { id = Model.MaNV })" class="btn btn-outline-success">
+                                <i class="fas fa-user-plus me-1"></i>Tạo tài khoản
+                            </a>
+                        }
+                        
+                        @if (Model.CanDelete)
+                        {
+                            <form asp-action="Delete" asp-route-id="@Model.MaNV" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger w-100" 
+                                        onclick="return confirm('Bạn có chắc chắn muốn xóa nhân viên này? Thao tác này không thể hoàn tác.')">
+                                    <i class="fas fa-trash me-1"></i>Xóa nhân viên
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-outline-secondary w-100" disabled 
+                                    title="Không thể xóa nhân viên đã có đơn hàng">
+                                <i class="fas fa-trash me-1"></i>Không thể xóa
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Confirm dangerous actions
+        $('form[asp-action="Delete"], form[asp-action="DeactivateAccount"]').submit(function(e) {
+            var action = $(this).attr('asp-action');
+            var message = action === 'Delete' 
+                ? 'Bạn có chắc chắn muốn xóa nhân viên này? Thao tác này không thể hoàn tác.'
+                : 'Bạn có chắc chắn muốn vô hiệu hóa tài khoản này?';
+            
+            if (!confirm(message)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,204 @@
+@model RestaurantManagement.ViewModels.UpdateInventoryViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa nguyên liệu";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa nguyên liệu</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="TenNguyenLieu" class="form-label">Tên nguyên liệu <span class="text-danger">*</span></label>
+                                    <input asp-for="TenNguyenLieu" class="form-control" placeholder="Nhập tên nguyên liệu" />
+                                    <span asp-validation-for="TenNguyenLieu" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SoLuong" class="form-label">Số lượng <span class="text-danger">*</span></label>
+                                    <input asp-for="SoLuong" class="form-control" type="number" min="0" placeholder="Nhập số lượng" />
+                                    <span asp-validation-for="SoLuong" class="text-danger"></span>
+                                    <div class="form-text">Thay đổi số lượng sẽ được ghi nhận vào lịch sử kho</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="DonViTinh" class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
+                                    <input asp-for="DonViTinh" class="form-control" placeholder="VD: kg, lít, gói..." list="unitList" />
+                                    <datalist id="unitList">
+                                        <option value="kg"></option>
+                                        <option value="gram"></option>
+                                        <option value="lít"></option>
+                                        <option value="ml"></option>
+                                        <option value="gói"></option>
+                                        <option value="hộp"></option>
+                                        <option value="chai"></option>
+                                        <option value="cái"></option>
+                                        <option value="thùng"></option>
+                                    </datalist>
+                                    <span asp-validation-for="DonViTinh" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="GiaNhap" class="form-label">Giá nhập <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input asp-for="GiaNhap" class="form-control" type="number" step="0.01" min="0" placeholder="Nhập giá" />
+                                        <span class="input-group-text">₫</span>
+                                    </div>
+                                    <span asp-validation-for="GiaNhap" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="NgayNhap" class="form-label">Ngày nhập <span class="text-danger">*</span></label>
+                                    <input asp-for="NgayNhap" class="form-control" type="date" />
+                                    <span asp-validation-for="NgayNhap" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="NhaCungCap" class="form-label">Nhà cung cấp <span class="text-danger">*</span></label>
+                                    <input asp-for="NhaCungCap" class="form-control" placeholder="Nhập tên nhà cung cấp" />
+                                    <span asp-validation-for="NhaCungCap" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+                                    <select asp-for="TrangThai" class="form-select">
+                                        <option value="Còn hàng">Còn hàng</option>
+                                        <option value="Hết hàng">Hết hàng</option>
+                                        <option value="Sắp hết">Sắp hết</option>
+                                        <option value="Ngừng kinh doanh">Ngừng kinh doanh</option>
+                                    </select>
+                                    <span asp-validation-for="TrangThai" class="text-danger"></span>
+                                </div>
+
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Lưu ý khi chỉnh sửa:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Thay đổi số lượng sẽ được ghi nhận vào lịch sử</li>
+                                        <li>Trạng thái có thể tự động cập nhật dựa trên số lượng</li>
+                                        <li>Thay đổi giá nhập sẽ ảnh hưởng đến tổng giá trị kho</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <hr />
+                                <div class="d-flex justify-content-between">
+                                    <a href="@Url.Action("Details", new { id = ViewContext.RouteData.Values["id"] })" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                                    </a>
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-warning me-2">
+                                            <i class="fas fa-undo me-1"></i>Đặt lại
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-1"></i>Cập nhật
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            var originalQuantity = parseInt($('#SoLuong').val()) || 0;
+
+            // Remote validation for ingredient name
+            $('#TenNguyenLieu').on('blur', function() {
+                var name = $(this).val();
+                var id = @ViewContext.RouteData.Values["id"];
+                if (name) {
+                    $.get('@Url.Action("CheckItemName")', { tenNguyenLieu: name, id: id }, function(data) {
+                        if (!data) {
+                            $('#TenNguyenLieu').addClass('is-invalid');
+                            if ($('#TenNguyenLieu').next('.text-danger').length === 0) {
+                                $('#TenNguyenLieu').after('<span class="text-danger">Tên nguyên liệu này đã được sử dụng.</span>');
+                            }
+                        } else {
+                            $('#TenNguyenLieu').removeClass('is-invalid');
+                            $('#TenNguyenLieu').next('.text-danger').remove();
+                        }
+                    });
+                }
+            });
+
+            // Auto-update status based on quantity
+            $('#SoLuong').on('input', function() {
+                var quantity = parseInt($(this).val()) || 0;
+                var statusSelect = $('#TrangThai');
+                
+                if (quantity === 0) {
+                    statusSelect.val('Hết hàng');
+                } else if (quantity <= 5) {
+                    statusSelect.val('Sắp hết');
+                } else {
+                    statusSelect.val('Còn hàng');
+                }
+
+                // Show quantity change indicator
+                var change = quantity - originalQuantity;
+                if (change !== 0) {
+                    var changeText = change > 0 ? `+${change}` : `${change}`;
+                    var changeClass = change > 0 ? 'text-success' : 'text-danger';
+                    
+                    if ($('#quantityChange').length === 0) {
+                        $('#SoLuong').after(`<div id="quantityChange" class="form-text ${changeClass}">Thay đổi: ${changeText}</div>`);
+                    } else {
+                        $('#quantityChange').removeClass('text-success text-danger').addClass(changeClass).text(`Thay đổi: ${changeText}`);
+                    }
+                } else {
+                    $('#quantityChange').remove();
+                }
+            });
+
+            // Calculate total value
+            function updateTotalValue() {
+                var quantity = parseFloat($('#SoLuong').val()) || 0;
+                var price = parseFloat($('#GiaNhap').val()) || 0;
+                var total = quantity * price;
+                
+                if (total > 0) {
+                    if ($('#totalValue').length === 0) {
+                        $('#GiaNhap').closest('.mb-3').after(
+                            '<div class="mb-3" id="totalValueDiv">' +
+                            '<label class="form-label">Tổng giá trị</label>' +
+                            '<div class="form-control-plaintext fw-bold text-success" id="totalValue">' +
+                            new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(total) +
+                            '</div></div>'
+                        );
+                    } else {
+                        $('#totalValue').text(new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(total));
+                    }
+                } else {
+                    $('#totalValueDiv').remove();
+                }
+            }
+
+            $('#SoLuong, #GiaNhap').on('input', updateTotalValue);
+            
+            // Initial calculation
+            updateTotalValue();
+        });
+    </script>
+}

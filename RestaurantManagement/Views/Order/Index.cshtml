@@ -1,0 +1,238 @@
+@model RestaurantManagement.ViewModels.OrderGridViewModel
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-receipt me-2"></i>Quản lý đơn hàng</h2>
+                <div>
+                    <a href="@Url.Action("Quick")" class="btn btn-success me-2">
+                        <i class="fas fa-bolt me-1"></i>Đơn nhanh
+                    </a>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Tạo đơn hàng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@Model.Stats.TotalOrders</h4>
+                                    <p class="mb-0">Tổng đơn hàng</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-receipt fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@Model.Stats.ActiveOrders</h4>
+                                    <p class="mb-0">Đang phục vụ</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@Model.Stats.TodayOrders</h4>
+                                    <p class="mb-0">Hôm nay</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-calendar-day fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">@Model.Stats.TodayRevenue.ToString("C0")</h4>
+                                    <p class="mb-0">Doanh thu hôm nay</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-money-bill-wave fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Trạng thái</label>
+                            @Html.DropDownList("status", ViewBag.StatusList as SelectList, new { @class = "form-select" })
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ngày</label>
+                            <input type="date" name="date" value="@Model.DateFilter?.ToString("yyyy-MM-dd")" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Bàn</label>
+                            @Html.DropDownList("tableId", ViewBag.TableList as SelectList, new { @class = "form-select" })
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Lọc
+                                </button>
+                                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="card">
+                <div class="card-body">
+                    @if (Model.Orders.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mã HĐ</th>
+                                        <th>Bàn</th>
+                                        <th>Khách hàng</th>
+                                        <th>Nhân viên</th>
+                                        <th>Ngày lập</th>
+                                        <th>Thời gian</th>
+                                        <th>Trạng thái</th>
+                                        <th>Số món</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.Orders)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>#@order.MaHoaDon</strong>
+                                            </td>
+                                            <td>@order.TenBan</td>
+                                            <td>@(order.TenKhachHang ?? "Khách vãng lai")</td>
+                                            <td>@(order.TenNhanVien ?? "N/A")</td>
+                                            <td>@order.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                @if (order.Duration.TotalHours >= 1)
+                                                {
+                                                    <span>@((int)order.Duration.TotalHours)h @order.Duration.Minutes'm</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@order.Duration.Minutes'm</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-@order.StatusColor">
+                                                    <i class="fas fa-@order.StatusIcon me-1"></i>@order.TrangThai
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">@order.SoMonAn</span>
+                                            </td>
+                                            <td>
+                                                <strong>@order.TongTien.ToString("C0")</strong>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Details", new { id = order.MaHoaDon })" 
+                                                       class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    @if (order.CanEdit)
+                                                    {
+                                                        <a href="@Url.Action("Edit", new { id = order.MaHoaDon })" 
+                                                           class="btn btn-sm btn-outline-warning" title="Chỉnh sửa">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                    @if (order.CanComplete)
+                                                    {
+                                                        <form method="post" action="@Url.Action("UpdateStatus")" class="d-inline">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@order.MaHoaDon" />
+                                                            <input type="hidden" name="status" value="Hoàn thành" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-success" 
+                                                                    title="Hoàn thành" onclick="return confirm('Xác nhận hoàn thành đơn hàng?')">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    @if (order.CanProcessPayment)
+                                                    {
+                                                        <a href="@Url.Action("Payment", new { id = order.MaHoaDon })" 
+                                                           class="btn btn-sm btn-outline-info" title="Thanh toán">
+                                                            <i class="fas fa-credit-card"></i>
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không có đơn hàng nào</h5>
+                            <p class="text-muted">Hãy tạo đơn hàng đầu tiên của bạn!</p>
+                            <a href="@Url.Action("Create")" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Tạo đơn hàng
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto refresh every 30 seconds for active orders
+        @if (Model.Orders.Any(o => o.TrangThai == "Đang phục vụ"))
+        {
+            <text>
+            setTimeout(function() {
+                location.reload();
+            }, 30000);
+            </text>
+        }
+    </script>
+}

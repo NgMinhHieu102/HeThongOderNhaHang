@@ -1,0 +1,294 @@
+@model RestaurantManagement.ViewModels.EmployeeGridViewModel
+@{
+    ViewData["Title"] = "Quản lý nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users me-2"></i>Quản lý nhân viên</h2>
+                <div>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Thêm nhân viên
+                    </a>
+                    <a href="@Url.Action("Reports")" class="btn btn-info">
+                        <i class="fas fa-chart-bar me-1"></i>Báo cáo
+                    </a>
+                    <a href="@Url.Action("Performance")" class="btn btn-success">
+                        <i class="fas fa-trophy me-1"></i>Hiệu suất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.TotalEmployees</h4>
+                            <p class="mb-0">Tổng nhân viên</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.ActiveEmployees</h4>
+                            <p class="mb-0">Đang hoạt động</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.EmployeesWithAccounts</h4>
+                            <p class="mb-0">Có tài khoản</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-cog fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.AdminCount</h4>
+                            <p class="mb-0">Quản lý</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-shield fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Bộ lọc</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="searchTerm" class="form-label">Tìm kiếm</label>
+                    <input type="text" class="form-control" id="searchTerm" name="searchTerm" 
+                           value="@Model.SearchTerm" placeholder="Tên hoặc tên đăng nhập...">
+                </div>
+                <div class="col-md-2">
+                    <label for="role" class="form-label">Vai trò</label>
+                    @Html.DropDownList("role", ViewBag.RoleList as SelectList, new { @class = "form-select" })
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Trạng thái</label>
+                    @Html.DropDownList("status", ViewBag.StatusList as SelectList, new { @class = "form-select" })
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" id="hasAccountOnly" name="hasAccountOnly" 
+                               value="true" @(Model.HasAccountFilter ? "checked" : "")>
+                        <label class="form-check-label" for="hasAccountOnly">
+                            Chỉ có tài khoản
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search me-1"></i>Lọc
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Employee List -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Danh sách nhân viên 
+                <span class="badge bg-secondary">@Model.Employees.Count</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Employees.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Mã NV</th>
+                                <th>Tên nhân viên</th>
+                                <th>Vai trò</th>
+                                <th>Tài khoản</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày vào làm</th>
+                                <th>Hiệu suất</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Model.Employees)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>NV@employee.MaNV.ToString("D3")</strong>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                @employee.TenNV.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <strong>@employee.TenNV</strong>
+                                                @if (!string.IsNullOrEmpty(employee.SoDienThoai))
+                                                {
+                                                    <br><small class="text-muted">@employee.SoDienThoai</small>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(employee.VaiTro == "Admin" ? "danger" : "info")">
+                                            @(employee.VaiTro == "Admin" ? "Quản lý" : "Nhân viên")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (employee.HasAccount)
+                                        {
+                                            <div>
+                                                <strong>@employee.Username</strong>
+                                                <br>
+                                                <span class="badge bg-@employee.StatusColor">
+                                                    <i class="fas fa-@employee.StatusIcon me-1"></i>
+                                                    @employee.AccountStatus
+                                                </span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                <i class="fas fa-user-slash me-1"></i>
+                                                Chưa có tài khoản
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(employee.IsActive ? "success" : "danger")">
+                                            <i class="fas fa-@(employee.IsActive ? "check" : "times") me-1"></i>
+                                            @(employee.IsActive ? "Hoạt động" : "Không hoạt động")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            @employee.NgayVaoLam.ToString("dd/MM/yyyy")
+                                            <br>
+                                            <small class="text-muted">@employee.WorkDays ngày</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@employee.TotalOrders</strong> đơn
+                                            <br>
+                                            <small class="text-success">@employee.TotalRevenue.ToString("N0") VNĐ</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("Details", new { id = employee.MaNV })" 
+                                               class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("Edit", new { id = employee.MaNV })" 
+                                               class="btn btn-sm btn-outline-primary" title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            @if (!employee.HasAccount)
+                                            {
+                                                <a href="@Url.Action("CreateAccount", new { id = employee.MaNV })" 
+                                                   class="btn btn-sm btn-outline-success" title="Tạo tài khoản">
+                                                    <i class="fas fa-user-plus"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("EditAccount", new { id = employee.MaNV })" 
+                                                   class="btn btn-sm btn-outline-warning" title="Quản lý tài khoản">
+                                                    <i class="fas fa-user-cog"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không tìm thấy nhân viên nào</h5>
+                    <p class="text-muted">Hãy thử thay đổi bộ lọc hoặc thêm nhân viên mới.</p>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Thêm nhân viên đầu tiên
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: bold;
+}
+</style>
+
+@section Scripts {
+    <script>
+        // Auto-submit form when filters change
+        $('#role, #status').change(function() {
+            $(this).closest('form').submit();
+        });
+
+        // Confirm delete actions
+        $('.btn-delete').click(function(e) {
+            if (!confirm('Bạn có chắc chắn muốn xóa nhân viên này?')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}

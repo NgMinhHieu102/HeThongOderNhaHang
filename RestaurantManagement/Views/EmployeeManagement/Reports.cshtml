@@ -1,0 +1,401 @@
+@model RestaurantManagement.ViewModels.EmployeeSummaryReportViewModel
+@{
+    ViewData["Title"] = "Báo cáo nhân viên";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar me-2"></i>Báo cáo nhân viên</h2>
+                <div>
+                    <button type="button" class="btn btn-success" onclick="exportReport()">
+                        <i class="fas fa-file-excel me-1"></i>Xuất Excel
+                    </button>
+                    <button type="button" class="btn btn-info" onclick="printReport()">
+                        <i class="fas fa-print me-1"></i>In báo cáo
+                    </button>
+                    <a href="@Url.Action("Performance")" class="btn btn-warning">
+                        <i class="fas fa-trophy me-1"></i>Hiệu suất
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TotalEmployees</h3>
+                    <p class="mb-0">Tổng nhân viên</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.ActiveEmployees</h3>
+                    <p class="mb-0">Đang hoạt động</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TopPerformerCount</h3>
+                    <p class="mb-0">Xuất sắc (A)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TotalRevenueGenerated.ToString("N0")</h3>
+                    <p class="mb-0">Doanh thu (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.AverageProductivity.ToString("F1")</h3>
+                    <p class="mb-0">Năng suất TB</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-dark text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TotalPayroll.ToString("N0")</h3>
+                    <p class="mb-0">Tổng lương (VNĐ)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Performers -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>Top 5 nhân viên xuất sắc
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TopPerformers.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @{
+                                var rank = 1;
+                            }
+                            @foreach (var performer in Model.TopPerformers)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            @if (rank == 1)
+                                            {
+                                                <i class="fas fa-trophy text-warning fa-lg"></i>
+                                            }
+                                            else if (rank == 2)
+                                            {
+                                                <i class="fas fa-medal text-secondary fa-lg"></i>
+                                            }
+                                            else if (rank == 3)
+                                            {
+                                                <i class="fas fa-award text-warning fa-lg"></i>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">#@rank</span>
+                                            }
+                                        </div>
+                                        <div>
+                                            <strong>@performer.TenNV</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                @(performer.VaiTro == "Admin" ? "Quản lý" : "Nhân viên") - 
+                                                Điểm: @performer.ProductivityScore.ToString("F1")
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="text-success fw-bold">@performer.TotalRevenue.ToString("N0") VNĐ</div>
+                                        <small class="text-muted">@performer.TotalOrders đơn</small>
+                                    </div>
+                                </div>
+                                rank++;
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <i class="fas fa-trophy fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">Chưa có dữ liệu nhân viên xuất sắc</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- New Employees -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Nhân viên mới (30 ngày gần đây)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.NewEmployees.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var newEmployee in Model.NewEmployees)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                            @newEmployee.TenNV.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <strong>@newEmployee.TenNV</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                @(newEmployee.VaiTro == "Admin" ? "Quản lý" : "Nhân viên") - 
+                                                @newEmployee.NgayVaoLam.ToString("dd/MM/yyyy")
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-@(newEmployee.PerformanceGrade == "A" ? "success" : newEmployee.PerformanceGrade == "B" ? "primary" : newEmployee.PerformanceGrade == "C" ? "warning" : "danger")">
+                                            @newEmployee.PerformanceGrade
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <i class="fas fa-user-plus fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">Không có nhân viên mới trong 30 ngày qua</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Performance Chart -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-pie me-2"></i>Phân bố hiệu suất nhân viên
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <canvas id="performanceChart" width="400" height="200"></canvas>
+                </div>
+                <div class="col-md-4">
+                    <h6>Thống kê hiệu suất:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <span class="badge bg-success me-2">A</span>
+                            Xuất sắc: <strong>@Model.TopPerformers.Count(p => p.PerformanceGrade == "A")</strong> nhân viên
+                        </li>
+                        <li class="mb-2">
+                            <span class="badge bg-primary me-2">B</span>
+                            Tốt: <strong>@Model.TopPerformers.Count(p => p.PerformanceGrade == "B")</strong> nhân viên
+                        </li>
+                        <li class="mb-2">
+                            <span class="badge bg-warning me-2">C</span>
+                            Trung bình: <strong>@Model.TopPerformers.Count(p => p.PerformanceGrade == "C")</strong> nhân viên
+                        </li>
+                        <li class="mb-2">
+                            <span class="badge bg-danger me-2">D</span>
+                            Cần cải thiện: <strong>@Model.TopPerformers.Count(p => p.PerformanceGrade == "D")</strong> nhân viên
+                        </li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Khuyến nghị:</h6>
+                    <ul class="small text-muted">
+                        <li>Khen thưởng nhân viên xuất sắc</li>
+                        <li>Đào tạo thêm cho nhân viên cần cải thiện</li>
+                        <li>Chia sẻ kinh nghiệm từ top performers</li>
+                        <li>Xem xét điều chỉnh mục tiêu</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trends -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-line me-2"></i>Xu hướng hiệu suất theo tháng
+            </h5>
+        </div>
+        <div class="card-body">
+            <canvas id="trendsChart" width="400" height="150"></canvas>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+@@media print {
+    .btn, .card-header { 
+        display: none !important; 
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Performance Distribution Chart
+            var performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            var performanceChart = new Chart(performanceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Xuất sắc (A)', 'Tốt (B)', 'Trung bình (C)', 'Cần cải thiện (D)'],
+                    datasets: [{
+                        data: [
+                            @Model.TopPerformers.Count(p => p.PerformanceGrade == "A"),
+                            @Model.TopPerformers.Count(p => p.PerformanceGrade == "B"),
+                            @Model.TopPerformers.Count(p => p.PerformanceGrade == "C"),
+                            @Model.TopPerformers.Count(p => p.PerformanceGrade == "D")
+                        ],
+                        backgroundColor: [
+                            '#28a745',
+                            '#007bff',
+                            '#ffc107',
+                            '#dc3545'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    var percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Monthly Trends Chart (Sample data)
+            var trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            var trendsChart = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6'],
+                    datasets: [{
+                        label: 'Doanh thu trung bình (triệu VNĐ)',
+                        data: [12, 15, 18, 22, 25, 28],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Số đơn hàng trung bình',
+                        data: [45, 52, 58, 65, 72, 78],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Doanh thu (triệu VNĐ)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Số đơn hàng'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+
+            // Export functions
+            window.exportReport = function() {
+                alert('Chức năng xuất Excel sẽ được triển khai trong phiên bản tiếp theo.');
+            };
+
+            window.printReport = function() {
+                window.print();
+            };
+
+            // Auto-refresh data every 5 minutes
+            setInterval(function() {
+                // In a real application, you would refresh the data via AJAX
+                console.log('Refreshing report data...');
+            }, 300000);
+        });
+    </script>
+}

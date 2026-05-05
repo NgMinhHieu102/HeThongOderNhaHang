@@ -1,0 +1,322 @@
+@model RestaurantManagement.ViewModels.ReservationConfirmationViewModel
+@{
+    ViewData["Title"] = "Xác Nhận Đặt Bàn - Nhà Hàng Lẩu & Nướng";
+}
+
+<div class="container">
+    <!-- Success Hero Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center py-4">
+                <div class="mb-4">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                </div>
+                <h1 class="display-5 fw-bold text-success mb-3">
+                    Đặt Bàn Thành Công!
+                </h1>
+                <p class="lead text-muted">Cảm ơn bạn đã đặt bàn tại nhà hàng của chúng tôi</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Details -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <!-- Reservation Reference Card -->
+            <div class="card shadow-lg mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-bookmark-check-fill"></i> Mã Đặt Bàn
+                    </h4>
+                </div>
+                <div class="card-body text-center py-4">
+                    <h2 class="display-4 fw-bold text-success mb-2">
+                        #@Model.MaDatBan
+                    </h2>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-info-circle"></i> Vui lòng ghi nhớ mã này để tra cứu đặt bàn
+                    </p>
+                </div>
+            </div>
+
+            <!-- Reservation Details Card -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-card-list"></i> Chi Tiết Đặt Bàn
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-person-fill text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Tên Khách Hàng</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.TenKhachHang</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-telephone-fill text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Số Điện Thoại</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.SoDienThoai</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-calendar-date text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Ngày Đặt Bàn</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.NgayDat.ToString("dd/MM/yyyy")</p>
+                                    <small class="text-muted">@Model.NgayDat.ToString("dddd", new System.Globalization.CultureInfo("vi-VN"))</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-clock-fill text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Giờ Đặt Bàn</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.ThoiGianDat.ToString(@"hh\:mm")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-people-fill text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Số Người</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.SoNguoi người</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="bi bi-grid-3x3 text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1">Bàn (Tự động chọn)</h6>
+                                    <p class="fw-bold mb-0 fs-5">@Model.TenBan</p>
+                                    <small class="text-muted">Hệ thống đã chọn bàn phù hợp</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+                    {
+                        <hr class="my-4">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex align-items-start">
+                                    <div class="me-3">
+                                        <i class="bi bi-chat-left-text text-primary fs-4"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="text-muted mb-1">Ghi Chú</h6>
+                                        <p class="mb-0">@Model.GhiChu</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <hr class="my-4">
+
+                    <!-- Status Badge -->
+                    <div class="text-center">
+                        <h6 class="text-muted mb-2">Trạng Thái</h6>
+                        <span class="badge bg-warning text-dark fs-5 px-4 py-2">
+                            <i class="bi bi-hourglass-split"></i> Chờ xác nhận
+                        </span>
+                    </div>
+
+                    @if (Model.HasOrder)
+                    {
+                        <hr class="my-4">
+                        
+                        <!-- Pre-ordered Items -->
+                        <div class="mb-3">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-cart-check-fill"></i> Món Đã Đặt Trước
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Món ăn</th>
+                                            <th class="text-center">SL</th>
+                                            <th class="text-end">Đơn giá</th>
+                                            <th class="text-end">Thành tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.OrderItems)
+                                        {
+                                            <tr>
+                                                <td>@item.TenMon</td>
+                                                <td class="text-center">@item.SoLuong</td>
+                                                <td class="text-end">@item.Gia.ToString("N0") VNĐ</td>
+                                                <td class="text-end fw-bold">@item.ThanhTien.ToString("N0") VNĐ</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot class="table-success">
+                                        <tr>
+                                            <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                                            <td class="text-end fw-bold fs-5">@Model.TongTien.ToString("N0") VNĐ</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-info-circle"></i> 
+                                Món ăn sẽ được chuẩn bị khi bạn đến nhà hàng. Thanh toán khi dùng xong.
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Important Notice Card -->
+            <div class="card shadow-lg mb-4 border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Lưu Ý Quan Trọng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-3">
+                        <h6 class="alert-heading">
+                            <i class="bi bi-info-circle-fill"></i> Nhân viên sẽ liên hệ với bạn để xác nhận đặt bàn
+                        </h6>
+                        <p class="mb-0">
+                            Chúng tôi sẽ gọi điện cho bạn trong thời gian sớm nhất để xác nhận đặt bàn. 
+                            Vui lòng giữ máy và chú ý điện thoại.
+                        </p>
+                    </div>
+                    <ul class="mb-0">
+                        <li class="mb-2">
+                            <strong>Thời gian xác nhận:</strong> Trong vòng 30 phút - 1 giờ
+                        </li>
+                        <li class="mb-2">
+                            <strong>Đến đúng giờ:</strong> Vui lòng đến đúng thời gian đã đặt để đảm bảo bàn của bạn
+                        </li>
+                        <li class="mb-2">
+                            <strong>Hủy đặt bàn:</strong> Nếu có thay đổi, vui lòng liên hệ trước ít nhất 2 giờ
+                        </li>
+                        <li class="mb-0">
+                            <strong>Liên hệ:</strong> Gọi trực tiếp đến nhà hàng nếu cần hỗ trợ
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card shadow-lg">
+                <div class="card-body p-4">
+                    <div class="d-grid gap-3">
+                        <a asp-controller="PublicMenu" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="bi bi-book"></i> Xem Thực Đơn
+                        </a>
+                        <a asp-controller="PublicReservation" asp-action="Create" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-calendar-plus"></i> Đặt Bàn Khác
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-house"></i> Về Trang Chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card mt-4 bg-light">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-3">Cần Hỗ Trợ?</h6>
+                    <p class="mb-2">
+                        <i class="bi bi-telephone-fill text-primary"></i> 
+                        <strong>Hotline:</strong> 1900-xxxx
+                    </p>
+                    <p class="mb-0">
+                        <i class="bi bi-envelope-fill text-primary"></i> 
+                        <strong>Email:</strong> contact@restaurant.com
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Button (Optional) -->
+    <div class="row mt-4 mb-5">
+        <div class="col-12 text-center">
+            <button onclick="window.print()" class="btn btn-outline-secondary">
+                <i class="bi bi-printer"></i> In Xác Nhận
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-scroll to top on page load
+        $(document).ready(function() {
+            $('html, body').animate({ scrollTop: 0 }, 'fast');
+        });
+
+        // Print styles
+        window.addEventListener('beforeprint', function() {
+            document.body.classList.add('printing');
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('printing');
+        });
+    </script>
+
+    <style>
+        /* Print styles */
+        @@media print {
+            .btn, nav, footer {
+                display: none !important;
+            }
+            
+            .card {
+                border: 1px solid #000 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+            
+            .card-header {
+                background-color: #f8f9fa !important;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+}

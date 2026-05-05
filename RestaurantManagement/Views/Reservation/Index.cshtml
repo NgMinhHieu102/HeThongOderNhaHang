@@ -1,0 +1,239 @@
+@model RestaurantManagement.ViewModels.ReservationGridViewModel
+@{
+    ViewData["Title"] = "Quản lý đặt bàn";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-check me-2"></i>Quản lý đặt bàn</h2>
+                <div>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Tạo đặt bàn mới
+                    </a>
+                    <a href="@Url.Action("Dashboard", "Employee")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.PendingReservations</h4>
+                            <p class="mb-0">Chờ xác nhận</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.ConfirmedReservations</h4>
+                            <p class="mb-0">Đã xác nhận</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.TodayReservations</h4>
+                            <p class="mb-0">Hôm nay</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calendar-day fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.Stats.TotalReservations</h4>
+                            <p class="mb-0">Tổng đặt bàn</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-list fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Bộ lọc</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Trạng thái</label>
+                        <select name="status" class="form-select">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Chờ" selected="@(Model.StatusFilter == "Chờ")">Chờ xác nhận</option>
+                            <option value="Đã xác nhận" selected="@(Model.StatusFilter == "Đã xác nhận")">Đã xác nhận</option>
+                            <option value="Hoàn thành" selected="@(Model.StatusFilter == "Hoàn thành")">Hoàn thành</option>
+                            <option value="Đã hủy" selected="@(Model.StatusFilter == "Đã hủy")">Đã hủy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ngày đặt</label>
+                        <input type="date" name="date" class="form-control" value="@Model.DateFilter?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="fas fa-search me-1"></i>Lọc
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Xóa lọc
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reservations Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Danh sách đặt bàn</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Reservations.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Khách hàng</th>
+                                <th>Số điện thoại</th>
+                                <th>Bàn</th>
+                                <th>Ngày đặt</th>
+                                <th>Thời gian</th>
+                                <th>Số người</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reservation in Model.Reservations)
+                            {
+                                <tr>
+                                    <td><strong>#@reservation.MaDatBan</strong></td>
+                                    <td>@reservation.TenKhachHang</td>
+                                    <td>@reservation.SoDienThoai</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@reservation.TenBan</span>
+                                    </td>
+                                    <td>@reservation.NgayDat.ToString("dd/MM/yyyy")</td>
+                                    <td>@reservation.ThoiGianDat.ToString("HH:mm")</td>
+                                    <td>
+                                        <i class="fas fa-users me-1"></i>@reservation.SoNguoi
+                                    </td>
+                                    <td>
+                                        <span class="badge @reservation.StatusColor">
+                                            <i class="@reservation.StatusIcon me-1"></i>@reservation.TrangThai
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="@Url.Action("Details", new { id = reservation.MaDatBan })" 
+                                               class="btn btn-outline-info" title="Chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            @if (reservation.CanEdit)
+                                            {
+                                                <a href="@Url.Action("Edit", new { id = reservation.MaDatBan })" 
+                                                   class="btn btn-outline-warning" title="Sửa">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            }
+                                            @if (reservation.TrangThai == "Chờ")
+                                            {
+                                                <form asp-action="Confirm" asp-route-id="@reservation.MaDatBan" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-outline-success" title="Xác nhận">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (reservation.CanCancel)
+                                            {
+                                                <form asp-action="Cancel" asp-route-id="@reservation.MaDatBan" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-outline-danger" title="Hủy">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không có đặt bàn nào</h5>
+                    @if (!string.IsNullOrEmpty(Model.StatusFilter) || Model.DateFilter.HasValue)
+                    {
+                        <p class="text-muted">Không tìm thấy đặt bàn phù hợp với bộ lọc</p>
+                        <a href="@Url.Action("Index")" class="btn btn-primary">
+                            <i class="fas fa-times me-1"></i>Xóa bộ lọc
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Hãy tạo đặt bàn đầu tiên</p>
+                        <a href="@Url.Action("Create")" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Tạo đặt bàn mới
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-refresh every 30 seconds
+        setTimeout(function() {
+            location.reload();
+        }, 30000);
+    </script>
+}

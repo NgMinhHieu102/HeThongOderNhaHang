@@ -1,0 +1,88 @@
+@model RestaurantManagement.ViewModels.UpdateOrderViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa đơn hàng";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa đơn hàng</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="MaBan" class="form-label">Bàn <span class="text-danger">*</span></label>
+                                    @Html.DropDownListFor(m => m.MaBan, ViewBag.Tables as SelectList, "-- Chọn bàn --", new { @class = "form-select", required = "required" })
+                                    <span asp-validation-for="MaBan" class="text-danger"></span>
+                                    <div class="form-text">Thay đổi bàn sẽ giải phóng bàn cũ và chiếm bàn mới</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="MaKhachHang" class="form-label">Khách hàng</label>
+                                    @Html.DropDownListFor(m => m.MaKhachHang, ViewBag.Customers as SelectList, new { @class = "form-select" })
+                                    <span asp-validation-for="MaKhachHang" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="GhiChu" class="form-label">Ghi chú</label>
+                                    <textarea asp-for="GhiChu" class="form-control" rows="3" placeholder="Ghi chú cho đơn hàng..."></textarea>
+                                    <span asp-validation-for="GhiChu" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Lưu ý khi chỉnh sửa:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Chỉ có thể chỉnh sửa đơn hàng đang phục vụ</li>
+                                        <li>Thay đổi bàn sẽ cập nhật trạng thái bàn</li>
+                                        <li>Không thể chỉnh sửa đơn hàng đã hoàn thành hoặc đã hủy</li>
+                                    </ul>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Thông tin bổ sung:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Để quản lý món ăn, vui lòng vào trang chi tiết đơn hàng</li>
+                                        <li>Trạng thái đơn hàng được cập nhật riêng</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <hr />
+                                <div class="d-flex justify-content-between">
+                                    <a href="@Url.Action("Details", new { id = ViewContext.RouteData.Values["id"] })" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                                    </a>
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-warning me-2">
+                                            <i class="fas fa-undo me-1"></i>Đặt lại
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-1"></i>Cập nhật
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

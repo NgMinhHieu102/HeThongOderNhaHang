@@ -1,0 +1,138 @@
+@model RestaurantManagement.Models.MonAn
+@{
+    ViewData["Title"] = "Chi tiết món ăn";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-info-circle me-2"></i>Chi tiết món ăn</h2>
+                <div>
+                    <a href="@Url.Action("Edit", new { id = Model.MaMon })" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Thông tin món ăn</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Mã món:</dt>
+                        <dd class="col-sm-9">@Model.MaMon</dd>
+
+                        <dt class="col-sm-3">Tên món ăn:</dt>
+                        <dd class="col-sm-9"><strong class="fs-5">@Model.TenMon</strong></dd>
+
+                        <dt class="col-sm-3">Danh mục:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-secondary fs-6">@Model.DanhMuc?.TenDanhMuc</span>
+                        </dd>
+
+                        <dt class="col-sm-3">Giá:</dt>
+                        <dd class="col-sm-9">
+                            <span class="text-success fw-bold fs-4">@Model.Gia.ToString("N0") VNĐ</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Thao tác</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Edit", new { id = Model.MaMon })" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Chỉnh sửa món ăn
+                        </a>
+                        
+                        <a href="@Url.Action("Details", "Category", new { id = Model.MaDanhMuc })" class="btn btn-info">
+                            <i class="fas fa-tags me-2"></i>Xem danh mục
+                        </a>
+                        
+                        <a href="@Url.Action("Index", new { categoryId = Model.MaDanhMuc })" class="btn btn-secondary">
+                            <i class="fas fa-list me-2"></i>Món cùng danh mục
+                        </a>
+
+                        @if (!Model.ChiTietHoaDons.Any())
+                        {
+                            <button type="button" class="btn btn-danger" onclick="confirmDelete(@Model.MaMon, '@Model.TenMon')">
+                                <i class="fas fa-trash me-2"></i>Xóa món ăn
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-outline-secondary" disabled title="Không thể xóa - món ăn đã được đặt">
+                                <i class="fas fa-lock me-2"></i>Không thể xóa
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.ChiTietHoaDons.Any())
+            {
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Thống kê</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-shopping-cart fa-2x text-primary"></i>
+                            </div>
+                            <h4 class="text-primary">@Model.ChiTietHoaDons.Count</h4>
+                            <p class="text-muted mb-0">Lần được đặt</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa món ăn <strong id="menuItemName"></strong>?</p>
+                <p class="text-danger"><small>Hành động này không thể hoàn tác.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name) {
+            document.getElementById('menuItemName').textContent = name;
+            document.getElementById('deleteForm').action = '@Url.Action("Delete", new { id = "" })' + id;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+    </script>
+}

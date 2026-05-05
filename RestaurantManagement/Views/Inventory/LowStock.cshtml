@@ -1,0 +1,253 @@
+@model IEnumerable<RestaurantManagement.ViewModels.LowStockAlertViewModel>
+@{
+    ViewData["Title"] = "Cảnh báo hàng sắp hết";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-exclamation-triangle text-warning me-2"></i>Cảnh báo hàng sắp hết</h2>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại kho
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <!-- Alert Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h3>@Model.Count(m => m.MucDoUuTien == "Cao")</h3>
+                                <p class="mb-0">Hết hàng</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h3>@Model.Count(m => m.MucDoUuTien == "Trung bình")</h3>
+                                <p class="mb-0">Sắp hết</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h3>@Model.Count(m => m.MucDoUuTien == "Thấp")</h3>
+                                <p class="mb-0">Cần chú ý</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Items -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Danh sách nguyên liệu cần bổ sung</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mức độ</th>
+                                        <th>Nguyên liệu</th>
+                                        <th class="text-center">Hiện tại</th>
+                                        <th class="text-center">Ngưỡng</th>
+                                        <th>Nhà cung cấp</th>
+                                        <th>Nhập cuối</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderBy(m => m.SoLuongHienTai))
+                                    {
+                                        <tr class="table-@item.AlertColor">
+                                            <td>
+                                                <span class="badge bg-@item.AlertColor">
+                                                    @if (item.MucDoUuTien == "Cao")
+                                                    {
+                                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                                    }
+                                                    else if (item.MucDoUuTien == "Trung bình")
+                                                    {
+                                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-info-circle me-1"></i>
+                                                    }
+                                                    @item.MucDoUuTien
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong>@item.TenNguyenLieu</strong>
+                                                @if (item.SoLuongHienTai == 0)
+                                                {
+                                                    <br><small class="text-danger"><i class="fas fa-times-circle"></i> Hết hàng</small>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-@(item.SoLuongHienTai == 0 ? "danger" : "warning") fs-6">
+                                                    @item.SoLuongHienTai @item.DonViTinh
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@item.NguyenHanMuc @item.DonViTinh</span>
+                                            </td>
+                                            <td>@item.NhaCungCap</td>
+                                            <td>
+                                                @item.NgayNhapCuoi.ToString("dd/MM/yyyy")
+                                                <br><small class="text-muted">@((DateTime.Now - item.NgayNhapCuoi).Days) ngày trước</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Details", new { id = item.MaKho })" 
+                                                       class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("AddStock", new { id = item.MaKho })" 
+                                                       class="btn btn-sm btn-success" title="Nhập thêm">
+                                                        <i class="fas fa-plus"></i> Nhập
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Thao tác nhanh</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <button class="btn btn-danger" onclick="selectCriticalItems()">
+                                        <i class="fas fa-exclamation-circle me-1"></i>Chọn hàng hết
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <button class="btn btn-warning" onclick="selectLowStockItems()">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Chọn hàng sắp hết
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <button class="btn btn-success" onclick="bulkAddStock()">
+                                        <i class="fas fa-plus me-1"></i>Nhập hàng hàng loạt
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <button class="btn btn-info" onclick="exportReport()">
+                                        <i class="fas fa-download me-1"></i>Xuất báo cáo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h4 class="text-success">Tuyệt vời!</h4>
+                        <p class="text-muted">Hiện tại không có nguyên liệu nào sắp hết hàng.</p>
+                        <a href="@Url.Action("Index")" class="btn btn-primary">
+                            <i class="fas fa-warehouse me-1"></i>Quay lại quản lý kho
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectCriticalItems() {
+            // Select all critical (out of stock) items
+            $('tr.table-danger input[type="checkbox"]').prop('checked', true);
+            updateSelectedCount();
+        }
+
+        function selectLowStockItems() {
+            // Select all low stock items
+            $('tr.table-warning input[type="checkbox"]').prop('checked', true);
+            updateSelectedCount();
+        }
+
+        function bulkAddStock() {
+            var selectedItems = [];
+            $('input[type="checkbox"]:checked').each(function() {
+                selectedItems.push($(this).val());
+            });
+
+            if (selectedItems.length === 0) {
+                alert('Vui lòng chọn ít nhất một nguyên liệu để nhập hàng.');
+                return;
+            }
+
+            // In a real application, you would open a modal or redirect to a bulk add stock page
+            alert(`Đã chọn ${selectedItems.length} nguyên liệu để nhập hàng hàng loạt.`);
+        }
+
+        function exportReport() {
+            // In a real application, this would generate and download a report
+            window.print();
+        }
+
+        function updateSelectedCount() {
+            var count = $('input[type="checkbox"]:checked').length;
+            $('#selectedCount').text(count);
+        }
+
+        $(document).ready(function() {
+            // Add checkboxes to each row for bulk operations
+            $('tbody tr').each(function() {
+                var itemId = $(this).find('a[href*="Details"]').attr('href').split('/').pop();
+                $(this).find('td:first').prepend(`<input type="checkbox" value="${itemId}" class="form-check-input me-2">`);
+            });
+
+            // Update selected count when checkboxes change
+            $(document).on('change', 'input[type="checkbox"]', updateSelectedCount);
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        @@media print {
+            .btn, .card-header, nav, footer {
+                display: none !important;
+            }
+            
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+            
+            .container-fluid {
+                padding: 0 !important;
+            }
+        }
+    </style>
+}

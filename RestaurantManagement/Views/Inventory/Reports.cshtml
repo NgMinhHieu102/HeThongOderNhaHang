@@ -1,0 +1,228 @@
+@{
+    ViewData["Title"] = "Báo cáo kho";
+    var stats = ViewBag.Stats as RestaurantManagement.ViewModels.InventoryStatsViewModel;
+    var valueReport = ViewBag.ValueReport as IEnumerable<RestaurantManagement.ViewModels.InventoryValueViewModel>;
+    var suppliers = ViewBag.Suppliers as IEnumerable<string>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-bar me-2"></i>Báo cáo kho</h2>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+
+            <!-- Summary Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-boxes fa-3x text-primary mb-2"></i>
+                            <h3 class="mb-0">@stats.TotalItems</h3>
+                            <p class="text-muted mb-0">Tổng mặt hàng</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-money-bill-wave fa-3x text-success mb-2"></i>
+                            <h3 class="mb-0">@stats.TotalInventoryValue.ToString("C0")</h3>
+                            <p class="text-muted mb-0">Tổng giá trị kho</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-truck fa-3x text-info mb-2"></i>
+                            <h3 class="mb-0">@stats.TotalSuppliers</h3>
+                            <p class="text-muted mb-0">Nhà cung cấp</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <i class="fas fa-calculator fa-3x text-warning mb-2"></i>
+                            <h3 class="mb-0">@stats.AverageItemValue.ToString("C0")</h3>
+                            <p class="text-muted mb-0">Giá trị TB/mặt hàng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Status Chart -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Tình trạng tồn kho</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="mb-2">
+                                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    </div>
+                                    <h4>@(stats.TotalItems - stats.LowStockItems - stats.OutOfStockItems)</h4>
+                                    <p class="text-muted mb-0">Đủ hàng</p>
+                                    <small class="text-muted">@((100 - stats.LowStockPercentage - stats.OutOfStockPercentage).ToString("F1"))%</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mb-2">
+                                        <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                                    </div>
+                                    <h4>@stats.LowStockItems</h4>
+                                    <p class="text-muted mb-0">Sắp hết</p>
+                                    <small class="text-muted">@stats.LowStockPercentage.ToString("F1")%</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mb-2">
+                                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                                    </div>
+                                    <h4>@stats.OutOfStockItems</h4>
+                                    <p class="text-muted mb-0">Hết hàng</p>
+                                    <small class="text-muted">@stats.OutOfStockPercentage.ToString("F1")%</small>
+                                </div>
+                            </div>
+                            
+                            <div class="progress mt-3" style="height: 30px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: @((100 - stats.LowStockPercentage - stats.OutOfStockPercentage).ToString("F1"))%"
+                                     aria-valuenow="@(100 - stats.LowStockPercentage - stats.OutOfStockPercentage)" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    Đủ hàng
+                                </div>
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     style="width: @stats.LowStockPercentage.ToString("F1")%"
+                                     aria-valuenow="@stats.LowStockPercentage" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    Sắp hết
+                                </div>
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                     style="width: @stats.OutOfStockPercentage.ToString("F1")%"
+                                     aria-valuenow="@stats.OutOfStockPercentage" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    Hết hàng
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Hoạt động gần đây</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="mb-2">
+                                        <i class="fas fa-plus-circle fa-2x text-success"></i>
+                                    </div>
+                                    <h4>@stats.ItemsAddedThisMonth</h4>
+                                    <p class="text-muted mb-0">Mặt hàng mới</p>
+                                    <small class="text-muted">30 ngày qua</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-2">
+                                        <i class="fas fa-clock fa-2x text-warning"></i>
+                                    </div>
+                                    <h4>@stats.ExpiringItems</h4>
+                                    <p class="text-muted mb-0">Lâu ngày</p>
+                                    <small class="text-muted">> 30 ngày</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Items by Value -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top 10 nguyên liệu có giá trị cao nhất</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nguyên liệu</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Giá nhập</th>
+                                    <th class="text-end">Tổng giá trị</th>
+                                    <th>Nhà cung cấp</th>
+                                    <th class="text-end">% Tổng kho</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var topItems = valueReport.Take(10);
+                                    var rank = 1;
+                                }
+                                @foreach (var item in topItems)
+                                {
+                                    <tr>
+                                        <td><strong>@rank</strong></td>
+                                        <td>@item.TenNguyenLieu</td>
+                                        <td class="text-center">@item.SoLuong @item.DonViTinh</td>
+                                        <td class="text-end">@item.GiaNhap.ToString("C0")</td>
+                                        <td class="text-end"><strong>@item.TongGiaTri.ToString("C0")</strong></td>
+                                        <td>@item.NhaCungCap</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-primary">@item.PercentageOfTotal.ToString("F1")%</span>
+                                        </td>
+                                    </tr>
+                                    rank++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suppliers Summary -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Nhà cung cấp</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @foreach (var supplier in suppliers)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-building me-2"></i>@supplier
+                                        </h6>
+                                        <a href="@Url.Action("SupplierReport", new { supplier = supplier })" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-chart-line me-1"></i>Xem chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Print report functionality
+        function printReport() {
+            window.print();
+        }
+    </script>
+}

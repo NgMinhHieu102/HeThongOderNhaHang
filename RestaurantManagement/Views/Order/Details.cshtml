@@ -1,0 +1,387 @@
+@model RestaurantManagement.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.MaHoaDon}";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-receipt me-2"></i>Chi tiết đơn hàng #@Model.MaHoaDon</h2>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                    </a>
+                    @if (Model.TrangThai == "Chưa thanh toán")
+                    {
+                        <button type="button" class="btn btn-primary" onclick="updateOrderStatus('@Model.MaHoaDon', 'Đang phục vụ')">
+                            <i class="fas fa-play me-1"></i>Bắt đầu phục vụ
+                        </button>
+                    }
+                    @if (Model.CanEdit)
+                    {
+                        <a href="@Url.Action("Edit", new { id = Model.MaHoaDon })" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                        </a>
+                    }
+                    @if (Model.CanComplete)
+                    {
+                        <button type="button" class="btn btn-info" onclick="updateOrderStatus('@Model.MaHoaDon', 'Hoàn thành')">
+                            <i class="fas fa-check me-1"></i>Hoàn thành
+                        </button>
+                    }
+                    @if (Model.CanProcessPayment)
+                    {
+                        <a href="@Url.Action("Payment", new { id = Model.MaHoaDon })" class="btn btn-success">
+                            <i class="fas fa-credit-card me-1"></i>Thanh toán
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Order Information -->
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin đơn hàng</h5>
+                            <span class="badge bg-@Model.StatusColor fs-6">
+                                <i class="fas fa-@Model.StatusIcon me-1"></i>@Model.TrangThai
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Bàn:</strong></td>
+                                            <td>@Model.TenBan</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Khách hàng:</strong></td>
+                                            <td>@(Model.TenKhachHang ?? "Khách vãng lai")</td>
+                                        </tr>
+                                        @if (!string.IsNullOrEmpty(Model.SoDienThoai))
+                                        {
+                                            <tr>
+                                                <td><strong>Số điện thoại:</strong></td>
+                                                <td>@Model.SoDienThoai</td>
+                                            </tr>
+                                        }
+                                        <tr>
+                                            <td><strong>Nhân viên:</strong></td>
+                                            <td>@(Model.TenNhanVien ?? "N/A")</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Ngày lập:</strong></td>
+                                            <td>@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Thời gian:</strong></td>
+                                            <td>
+                                                @if (Model.Duration.TotalHours >= 1)
+                                                {
+                                                    <span>@((int)Model.Duration.TotalHours) giờ @Model.Duration.Minutes phút</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@Model.Duration.Minutes phút</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        @if (Model.IsPreOrder && Model.ThoiGianDat.HasValue)
+                                        {
+                                            <tr>
+                                                <td><strong>Giờ đặt trước:</strong></td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">
+                                                        <i class="fas fa-clock me-1"></i>@Model.ThoiGianDat.Value.ToString("dd/MM/yyyy HH:mm")
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            @if (Model.SoNguoi.HasValue)
+                                            {
+                                                <tr>
+                                                    <td><strong>Số người:</strong></td>
+                                                    <td>
+                                                        <span class="badge bg-info">
+                                                            <i class="fas fa-users me-1"></i>@Model.SoNguoi người
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                        <tr>
+                                            <td><strong>Tổng món:</strong></td>
+                                            <td><span class="badge bg-secondary">@Model.SoMonAn</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Tổng tiền:</strong></td>
+                                            <td><strong class="text-success fs-5">@Model.TongTien.ToString("C0")</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-utensils me-2"></i>Món ăn đã gọi</h5>
+                            @if (Model.CanEdit)
+                            {
+                                <a href="@Url.Action("AddItem", new { id = Model.MaHoaDon })" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus me-1"></i>Thêm món
+                                </a>
+                            }
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Items.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Món ăn</th>
+                                                <th class="text-center">Số lượng</th>
+                                                <th class="text-end">Đơn giá</th>
+                                                <th class="text-end">Thành tiền</th>
+                                                @if (Model.CanEdit)
+                                                {
+                                                    <th class="text-center">Thao tác</th>
+                                                }
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.Items)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@item.TenMon</strong>
+                                                        @if (!string.IsNullOrEmpty(item.GhiChu))
+                                                        {
+                                                            <br><small class="text-muted">@item.GhiChu</small>
+                                                        }
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="badge bg-primary">@item.SoLuong</span>
+                                                    </td>
+                                                    <td class="text-end">@item.DonGia.ToString("C0")</td>
+                                                    <td class="text-end">
+                                                        <strong>@item.ThanhTien.ToString("C0")</strong>
+                                                    </td>
+                                                    @if (Model.CanEdit)
+                                                    {
+                                                        <td class="text-center">
+                                                            <div class="btn-group" role="group">
+                                                                @if (item.CanEdit)
+                                                                {
+                                                                    <a href="@Url.Action("EditItem", new { id = item.MaCTHD })" 
+                                                                       class="btn btn-sm btn-outline-warning" title="Chỉnh sửa">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                                @if (item.CanRemove)
+                                                                {
+                                                                    <form method="post" action="@Url.Action("RemoveItem")" class="d-inline">
+                                                                        @Html.AntiForgeryToken()
+                                                                        <input type="hidden" name="id" value="@item.MaCTHD" />
+                                                                        <input type="hidden" name="orderId" value="@Model.MaHoaDon" />
+                                                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                                                title="Xóa" onclick="return confirm('Xác nhận xóa món này?')">
+                                                                            <i class="fas fa-trash"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                }
+                                                            </div>
+                                                        </td>
+                                                    }
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <th colspan="@(Model.CanEdit ? 3 : 2)">Tổng cộng:</th>
+                                                <th class="text-end">@Model.TongTien.ToString("C0")</th>
+                                                @if (Model.CanEdit)
+                                                {
+                                                    <th></th>
+                                                }
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="fas fa-utensils fa-2x text-muted mb-3"></i>
+                                    <h6 class="text-muted">Chưa có món ăn nào</h6>
+                                    @if (Model.CanEdit)
+                                    {
+                                        <a href="@Url.Action("AddItem", new { id = Model.MaHoaDon })" class="btn btn-primary">
+                                            <i class="fas fa-plus me-1"></i>Thêm món đầu tiên
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Panel -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Thao tác</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.AvailableStatuses.Any())
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">Cập nhật trạng thái:</label>
+                                    @foreach (var status in Model.AvailableStatuses)
+                                    {
+                                        <form method="post" action="@Url.Action("UpdateStatus")" class="d-inline me-2 mb-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                                            <input type="hidden" name="status" value="@status" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary" 
+                                                    onclick="return confirm('Xác nhận cập nhật trạng thái?')">
+                                                @status
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                                <hr />
+                            }
+
+                            <div class="d-grid gap-2">
+                                @if (Model.CanEdit)
+                                {
+                                    <a href="@Url.Action("Edit", new { id = Model.MaHoaDon })" class="btn btn-warning">
+                                        <i class="fas fa-edit me-1"></i>Chỉnh sửa đơn hàng
+                                    </a>
+                                    <a href="@Url.Action("AddItem", new { id = Model.MaHoaDon })" class="btn btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Thêm món
+                                    </a>
+                                }
+
+                                @if (Model.CanComplete)
+                                {
+                                    <form method="post" action="@Url.Action("UpdateStatus")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                                        <input type="hidden" name="status" value="Hoàn thành" />
+                                        <button type="submit" class="btn btn-success w-100" 
+                                                onclick="return confirm('Xác nhận hoàn thành đơn hàng?')">
+                                            <i class="fas fa-check me-1"></i>Hoàn thành
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (Model.CanProcessPayment)
+                                {
+                                    <a href="@Url.Action("Payment", new { id = Model.MaHoaDon })" class="btn btn-success">
+                                        <i class="fas fa-credit-card me-1"></i>Thanh toán
+                                    </a>
+                                }
+
+                                @if (Model.CanCancel)
+                                {
+                                    <form method="post" action="@Url.Action("UpdateStatus")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@Model.MaHoaDon" />
+                                        <input type="hidden" name="status" value="Đã hủy" />
+                                        <button type="submit" class="btn btn-danger w-100" 
+                                                onclick="return confirm('Xác nhận hủy đơn hàng? Thao tác này không thể hoàn tác!')">
+                                            <i class="fas fa-times me-1"></i>Hủy đơn hàng
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>Tóm tắt</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <td>Số món:</td>
+                                    <td class="text-end"><span class="badge bg-secondary">@Model.SoMonAn</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Thời gian:</td>
+                                    <td class="text-end">
+                                        @if (Model.Duration.TotalHours >= 1)
+                                        {
+                                            <span>@((int)Model.Duration.TotalHours)h @Model.Duration.Minutes'm</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@Model.Duration.Minutes'm</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr class="border-top">
+                                    <td><strong>Tổng tiền:</strong></td>
+                                    <td class="text-end"><strong class="text-success">@Model.TongTien.ToString("C0")</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Update order status
+        function updateOrderStatus(orderId, newStatus) {
+            if (confirm(`Bạn có chắc chắn muốn chuyển trạng thái sang "${newStatus}"?`)) {
+                $.ajax({
+                    url: '@Url.Action("UpdateStatus", "Order")',
+                    type: 'POST',
+                    data: {
+                        id: orderId,
+                        status: newStatus,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Có lỗi xảy ra: ' + (response.message || 'Không thể cập nhật trạng thái'));
+                        }
+                    },
+                    error: function() {
+                        alert('Có lỗi xảy ra khi cập nhật trạng thái');
+                    }
+                });
+            }
+        }
+
+        // Auto refresh for active orders
+        @if (Model.TrangThai == "Đang phục vụ")
+        {
+            <text>
+            setTimeout(function() {
+                location.reload();
+            }, 60000); // Refresh every minute for active orders
+            </text>
+        }
+    </script>
+}

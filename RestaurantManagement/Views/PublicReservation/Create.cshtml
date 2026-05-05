@@ -1,0 +1,619 @@
+@model RestaurantManagement.ViewModels.PublicReservationViewModel
+@{
+    ViewData["Title"] = "Đặt Bàn - Nhà Hàng Lẩu & Nướng";
+}
+
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center py-4">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="bi bi-calendar-check"></i> Đặt Bàn
+                </h1>
+                <p class="lead text-muted">Vui lòng điền thông tin để đặt bàn tại nhà hàng</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square"></i> Thông Tin Đặt Bàn
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post" id="reservationForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- Display validation summary -->
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Customer Name -->
+                        <div class="mb-4">
+                            <label asp-for="TenKhachHang" class="form-label fw-bold">
+                                <i class="bi bi-person-fill text-primary"></i> @Html.DisplayNameFor(model => model.TenKhachHang)
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="TenKhachHang" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Nhập họ và tên của bạn"
+                                   pattern="^[a-zA-ZÀ-ỹ\s]+$"
+                                   title="Tên chỉ được chứa chữ cái và khoảng trắng" />
+                            <span asp-validation-for="TenKhachHang" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-4">
+                            <label asp-for="SoDienThoai" class="form-label fw-bold">
+                                <i class="bi bi-telephone-fill text-primary"></i> @Html.DisplayNameFor(model => model.SoDienThoai)
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="SoDienThoai" 
+                                   type="tel" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Nhập số điện thoại (VD: 0123456789)"
+                                   maxlength="10" />
+                            <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Số điện thoại Việt Nam (10 số, bắt đầu bằng 0)
+                            </div>
+                        </div>
+
+                        <!-- Date and Time Row -->
+                        <div class="row mb-4">
+                            <!-- Reservation Date -->
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label asp-for="NgayDat" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-date text-primary"></i> @Html.DisplayNameFor(model => model.NgayDat)
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="NgayDat" 
+                                       type="date" 
+                                       class="form-control form-control-lg"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="NgayDat" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Reservation Time -->
+                            <div class="col-md-6">
+                                <label asp-for="ThoiGianDat" class="form-label fw-bold">
+                                    <i class="bi bi-clock-fill text-primary"></i> @Html.DisplayNameFor(model => model.ThoiGianDat)
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="ThoiGianDat" 
+                                       type="time" 
+                                       class="form-control form-control-lg"
+                                       min="10:00"
+                                       max="22:00" />
+                                <span asp-validation-for="ThoiGianDat" class="text-danger small"></span>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i> Giờ hoạt động: 10:00 - 22:00
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Party Size -->
+                        <div class="mb-4">
+                            <label asp-for="SoNguoi" class="form-label fw-bold">
+                                <i class="bi bi-people-fill text-primary"></i> @Html.DisplayNameFor(model => model.SoNguoi)
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="SoNguoi" 
+                                   type="number" 
+                                   class="form-control form-control-lg" 
+                                   min="1" 
+                                   max="20"
+                                   placeholder="Nhập số người" />
+                            <span asp-validation-for="SoNguoi" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Số người từ 1 đến 20
+                            </div>
+                        </div>
+
+                        <!-- Notes (Optional) -->
+                        <div class="mb-4">
+                            <label asp-for="GhiChu" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text text-primary"></i> @Html.DisplayNameFor(model => model.GhiChu)
+                                <span class="text-muted">(Không bắt buộc)</span>
+                            </label>
+                            <textarea asp-for="GhiChu" 
+                                      class="form-control" 
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Ghi chú đặc biệt (VD: Yêu cầu vị trí ngồi, dị ứng thực phẩm...)"></textarea>
+                            <span asp-validation-for="GhiChu" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Tối đa 500 ký tự
+                            </div>
+                        </div>
+
+                        <!-- Pre-order Menu Section -->
+                        <div class="card mb-4 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-cart-plus"></i> Đặt Món Trước (Không bắt buộc)
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i> 
+                                    Bạn có thể đặt món trước để tiết kiệm thời gian khi đến nhà hàng
+                                </div>
+
+                                @if (ViewBag.MenuByCategory != null)
+                                {
+                                    <div class="accordion" id="menuAccordion">
+                                        @{
+                                            int categoryIndex = 0;
+                                            foreach (var category in ViewBag.MenuByCategory)
+                                            {
+                                                var isFirst = categoryIndex == 0;
+                                                var collapseId = $"collapse{categoryIndex}";
+                                                var headingId = $"heading{categoryIndex}";
+                                                
+                                                <div class="accordion-item">
+                                                    <h2 class="accordion-header" id="@headingId">
+                                                        <button class="accordion-button @(isFirst ? "" : "collapsed")" type="button" 
+                                                                data-bs-toggle="collapse" data-bs-target="#@collapseId" 
+                                                                aria-expanded="@(isFirst ? "true" : "false")" aria-controls="@collapseId">
+                                                            <strong>@category.Category.TenDanhMuc</strong>
+                                                            <span class="badge bg-primary ms-2">@category.Items.Count món</span>
+                                                        </button>
+                                                    </h2>
+                                                    <div id="@collapseId" class="accordion-collapse collapse @(isFirst ? "show" : "")" 
+                                                         aria-labelledby="@headingId" data-bs-parent="#menuAccordion">
+                                                        <div class="accordion-body">
+                                                            <div class="row g-3">
+                                                                @foreach (var item in category.Items)
+                                                                {
+                                                                    <div class="col-md-6">
+                                                                        <div class="card h-100 menu-item-card">
+                                                                            <div class="card-body">
+                                                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                                                    <h6 class="card-title mb-0">@item.TenMon</h6>
+                                                                                    <span class="badge bg-success">@item.Gia.ToString("N0") VNĐ</span>
+                                                                                </div>
+                                                                                <div class="input-group input-group-sm">
+                                                                                    <button class="btn btn-outline-secondary btn-decrease" type="button" 
+                                                                                            data-item-id="@item.MaMon">
+                                                                                        <i class="bi bi-dash"></i>
+                                                                                    </button>
+                                                                                    <input type="number" 
+                                                                                           class="form-control text-center quantity-input" 
+                                                                                           id="quantity_@item.MaMon"
+                                                                                           value="0" 
+                                                                                           min="0" 
+                                                                                           max="99"
+                                                                                           data-item-id="@item.MaMon"
+                                                                                           data-item-name="@item.TenMon"
+                                                                                           data-item-price="@item.Gia" />
+                                                                                    <button class="btn btn-outline-secondary btn-increase" type="button" 
+                                                                                            data-item-id="@item.MaMon">
+                                                                                        <i class="bi bi-plus"></i>
+                                                                                    </button>
+                                                                                    <input type="hidden" class="order-item-mamon" value="@item.MaMon" />
+                                                                                    <input type="hidden" class="order-item-tenmon" value="@item.TenMon" />
+                                                                                    <input type="hidden" class="order-item-gia" value="@item.Gia" />
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                categoryIndex++;
+                                            }
+                                        }
+                                    </div>
+
+                                    <!-- Order Summary -->
+                                    <div class="card mt-3 bg-light" id="orderSummary" style="display: none;">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="bi bi-receipt"></i> Tóm tắt đơn hàng
+                                            </h6>
+                                            <div id="orderSummaryContent"></div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <strong>Tổng cộng:</strong>
+                                                <strong class="text-success fs-5" id="orderTotal">0 VNĐ</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Không thể tải menu. Bạn vẫn có thể đặt bàn và gọi món sau.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Availability Check Result -->
+                        <div id="availabilityResult" class="mb-4" style="display: none;">
+                            <div class="alert" role="alert">
+                                <i class="bi"></i> <span id="availabilityMessage"></span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Xác Nhận Đặt Bàn
+                            </button>
+                            <a asp-controller="PublicMenu" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay Lại Thực Đơn
+                            </a>
+                        </div>
+
+                        <!-- Required Fields Note -->
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <span class="text-danger">*</span> Các trường bắt buộc
+                            </small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card mt-4 border-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info">
+                        <i class="bi bi-info-circle-fill"></i> Lưu Ý
+                    </h5>
+                    <ul class="mb-0">
+                        <li><strong>Hệ thống sẽ tự động chọn bàn trống phù hợp cho bạn</strong></li>
+                        <li>Đặt bàn phải trước ít nhất 1 giờ so với thời gian hiện tại</li>
+                        <li>Nhà hàng hoạt động từ 10:00 đến 22:00 hàng ngày</li>
+                        <li>Nhân viên sẽ liên hệ với bạn để xác nhận đặt bàn</li>
+                        <li>Vui lòng đến đúng giờ để đảm bảo bàn của bạn</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- jQuery Validation -->
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // Menu item quantity management
+            var orderItems = {};
+
+            function updateOrderSummary() {
+                var summaryContent = '';
+                var total = 0;
+                var hasItems = false;
+
+                $('.quantity-input').each(function() {
+                    var quantity = parseInt($(this).val()) || 0;
+                    if (quantity > 0) {
+                        hasItems = true;
+                        var itemId = $(this).data('item-id');
+                        var itemName = $(this).data('item-name');
+                        var itemPrice = parseFloat($(this).data('item-price'));
+                        var subtotal = quantity * itemPrice;
+                        total += subtotal;
+
+                        summaryContent += `
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>${itemName} x ${quantity}</span>
+                                <span class="text-success">${subtotal.toLocaleString('vi-VN')} VNĐ</span>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (hasItems) {
+                    $('#orderSummaryContent').html(summaryContent);
+                    $('#orderTotal').text(total.toLocaleString('vi-VN') + ' VNĐ');
+                    $('#orderSummary').slideDown();
+                } else {
+                    $('#orderSummary').slideUp();
+                }
+            }
+
+            // Increase quantity
+            $('.btn-increase').on('click', function() {
+                var itemId = $(this).data('item-id');
+                var input = $('#quantity_' + itemId);
+                var currentValue = parseInt(input.val()) || 0;
+                if (currentValue < 99) {
+                    input.val(currentValue + 1);
+                    updateOrderSummary();
+                }
+            });
+
+            // Decrease quantity
+            $('.btn-decrease').on('click', function() {
+                var itemId = $(this).data('item-id');
+                var input = $('#quantity_' + itemId);
+                var currentValue = parseInt(input.val()) || 0;
+                if (currentValue > 0) {
+                    input.val(currentValue - 1);
+                    updateOrderSummary();
+                }
+            });
+
+            // Manual input change
+            $('.quantity-input').on('change', function() {
+                var value = parseInt($(this).val()) || 0;
+                if (value < 0) $(this).val(0);
+                if (value > 99) $(this).val(99);
+                updateOrderSummary();
+            });
+
+            // Real-time phone number validation
+            $('#SoDienThoai').on('input', function() {
+                var phone = $(this).val();
+                var phonePattern = /^0[3|5|7|8|9]\d{8}$/;
+                var cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
+                
+                if (cleanPhone.length === 10) {
+                    if (phonePattern.test(cleanPhone)) {
+                        $(this).removeClass('is-invalid').addClass('is-valid');
+                        $(this).next('.text-danger').text('');
+                    } else {
+                        $(this).removeClass('is-valid').addClass('is-invalid');
+                        $(this).next('.text-danger').text('Số điện thoại không đúng định dạng Việt Nam');
+                    }
+                } else if (cleanPhone.length > 0) {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                } else {
+                    $(this).removeClass('is-valid is-invalid');
+                }
+            });
+
+            // Real-time name validation
+            $('#TenKhachHang').on('input', function() {
+                var name = $(this).val();
+                var namePattern = /^[a-zA-ZÀ-ỹ\s]+$/;
+                
+                if (name.length > 0) {
+                    if (namePattern.test(name)) {
+                        $(this).removeClass('is-invalid').addClass('is-valid');
+                        $(this).next('.text-danger').text('');
+                    } else {
+                        $(this).removeClass('is-valid').addClass('is-invalid');
+                        $(this).next('.text-danger').text('Tên chỉ được chứa chữ cái và khoảng trắng');
+                    }
+                } else {
+                    $(this).removeClass('is-valid is-invalid');
+                }
+            });
+
+            // Date and time validation to prevent past dates
+            function validateDateTime() {
+                var selectedDate = $('#NgayDat').val();
+                var selectedTime = $('#ThoiGianDat').val();
+                
+                if (selectedDate && selectedTime) {
+                    var now = new Date();
+                    var selected = new Date(selectedDate + 'T' + selectedTime);
+                    var minDateTime = new Date(now.getTime() + (60 * 60 * 1000)); // 1 hour from now
+                    
+                    // Check if selected time is at least 1 hour from now
+                    if (selected < minDateTime) {
+                        $('#ThoiGianDat').addClass('is-invalid');
+                        $('#ThoiGianDat').next('.text-danger').text('Thời gian đặt bàn phải sau thời điểm hiện tại ít nhất 1 giờ');
+                        return false;
+                    } else {
+                        $('#ThoiGianDat').removeClass('is-invalid').addClass('is-valid');
+                        $('#ThoiGianDat').next('.text-danger').text('');
+                        return true;
+                    }
+                }
+                return true;
+            }
+
+            // Validate date/time on change
+            $('#NgayDat, #ThoiGianDat').on('change', function() {
+                validateDateTime();
+                checkAvailability();
+            });
+
+            // Validate party size
+            $('#SoNguoi').on('input', function() {
+                var partySize = parseInt($(this).val());
+                
+                if (partySize >= 1 && partySize <= 20) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                    $(this).next('.text-danger').text('');
+                    checkAvailability();
+                } else if ($(this).val().length > 0) {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                    $(this).next('.text-danger').text('Số người phải từ 1 đến 20');
+                } else {
+                    $(this).removeClass('is-valid is-invalid');
+                }
+            });
+
+            // AJAX call to check availability (optional)
+            function checkAvailability() {
+                var date = $('#NgayDat').val();
+                var time = $('#ThoiGianDat').val();
+                var partySize = $('#SoNguoi').val();
+                
+                // Only check if all required fields are filled
+                if (date && time && partySize) {
+                    // Validate date/time first
+                    if (!validateDateTime()) {
+                        return;
+                    }
+                    
+                    $.ajax({
+                        url: '@Url.Action("CheckAvailability", "PublicReservation")',
+                        type: 'GET',
+                        data: {
+                            date: date,
+                            time: time,
+                            partySize: partySize
+                        },
+                        success: function(response) {
+                            var resultDiv = $('#availabilityResult');
+                            var alertDiv = resultDiv.find('.alert');
+                            var icon = resultDiv.find('.bi');
+                            var message = $('#availabilityMessage');
+                            
+                            if (response.available) {
+                                alertDiv.removeClass('alert-danger').addClass('alert-success');
+                                icon.removeClass('bi-x-circle').addClass('bi-check-circle');
+                                message.text(response.message);
+                            } else {
+                                alertDiv.removeClass('alert-success').addClass('alert-danger');
+                                icon.removeClass('bi-check-circle').addClass('bi-x-circle');
+                                message.text(response.message);
+                            }
+                            
+                            resultDiv.slideDown();
+                        },
+                        error: function() {
+                            var resultDiv = $('#availabilityResult');
+                            var alertDiv = resultDiv.find('.alert');
+                            var icon = resultDiv.find('.bi');
+                            var message = $('#availabilityMessage');
+                            
+                            alertDiv.removeClass('alert-success').addClass('alert-warning');
+                            icon.removeClass('bi-check-circle bi-x-circle').addClass('bi-exclamation-triangle');
+                            message.text('Không thể kiểm tra bàn trống. Vui lòng thử lại.');
+                            
+                            resultDiv.slideDown();
+                        }
+                    });
+                }
+            }
+
+            // Form validation before submit
+            $('#reservationForm').on('submit', function(e) {
+                // Clear previous validation states
+                $('.is-invalid').removeClass('is-invalid');
+                
+                var isValid = true;
+                
+                // Validate required fields
+                if ($('#TenKhachHang').val().trim() === '') {
+                    $('#TenKhachHang').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                if ($('#SoDienThoai').val().trim() === '') {
+                    $('#SoDienThoai').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                if ($('#NgayDat').val() === '') {
+                    $('#NgayDat').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                if ($('#ThoiGianDat').val() === '') {
+                    $('#ThoiGianDat').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                if ($('#SoNguoi').val() === '') {
+                    $('#SoNguoi').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                // Validate date/time
+                if (!validateDateTime()) {
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    $('html, body').animate({
+                        scrollTop: $('.is-invalid').first().offset().top - 100
+                    }, 500);
+                    return false;
+                }
+
+                // Build OrderItems array with proper indexing for model binding
+                var orderIndex = 0;
+                $('.quantity-input').each(function() {
+                    var quantity = parseInt($(this).val()) || 0;
+                    if (quantity > 0) {
+                        var itemId = $(this).data('item-id');
+                        var itemName = $(this).data('item-name');
+                        var itemPrice = $(this).data('item-price');
+                        
+                        // Create hidden inputs with proper indexing
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `OrderItems[${orderIndex}].MaMon`,
+                            value: itemId
+                        }).appendTo($(this).closest('form'));
+                        
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `OrderItems[${orderIndex}].TenMon`,
+                            value: itemName
+                        }).appendTo($(this).closest('form'));
+                        
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `OrderItems[${orderIndex}].Gia`,
+                            value: itemPrice
+                        }).appendTo($(this).closest('form'));
+                        
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: `OrderItems[${orderIndex}].SoLuong`,
+                            value: quantity
+                        }).appendTo($(this).closest('form'));
+                        
+                        orderIndex++;
+                    }
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .menu-item-card {
+            transition: all 0.3s ease;
+            border: 1px solid #dee2e6;
+        }
+
+        .menu-item-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .quantity-input {
+            max-width: 60px;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: #e7f3ff;
+            color: #0d6efd;
+        }
+
+        #orderSummary {
+            animation: slideDown 0.3s ease;
+        }
+
+        @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}

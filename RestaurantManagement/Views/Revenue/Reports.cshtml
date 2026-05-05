@@ -1,0 +1,76 @@
+@model RestaurantManagement.ViewModels.RevenueFilterViewModel
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-file-alt me-2"></i>Báo cáo doanh thu</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6>Doanh thu hôm nay</h6>
+                    <h3>1,730,000 VNĐ</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h6>Doanh thu tháng này</h6>
+                    <h3>4,380,000 VNĐ</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h6>Đơn hàng hôm nay</h6>
+                    <h3>3</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h6>Trung bình/đơn</h6>
+                    <h3>576,667 VNĐ</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-day fa-3x text-primary mb-3"></i>
+                    <h5>Báo cáo theo ngày</h5>
+                    <p>Xem doanh thu chi tiết theo từng ngày</p>
+                    <a href="@Url.Action("Daily")" class="btn btn-primary">Xem báo cáo</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-alt fa-3x text-success mb-3"></i>
+                    <h5>Báo cáo theo tháng</h5>
+                    <p>Xem doanh thu tổng hợp theo tháng</p>
+                    <a href="@Url.Action("Monthly")" class="btn btn-success">Xem báo cáo</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                    <h5>Phân tích doanh thu</h5>
+                    <p>Phân tích xu hướng và thống kê</p>
+                    <a href="@Url.Action("Analytics")" class="btn btn-info">Xem phân tích</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

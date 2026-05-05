@@ -1,0 +1,123 @@
+@model RestaurantManagement.ViewModels.AddOrderItemViewModel
+@{
+    ViewData["Title"] = "Thêm món vào đơn hàng";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Thêm món vào đơn hàng</h4>
+                    <p class="mb-0 text-muted">@ViewBag.OrderInfo</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddItem" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="MaMon" class="form-label">Món ăn <span class="text-danger">*</span></label>
+                                    @Html.DropDownListFor(m => m.MaMon, ViewBag.MenuItems as SelectList, "-- Chọn món ăn --", new { @class = "form-select", required = "required", id = "menuSelect" })
+                                    <span asp-validation-for="MaMon" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SoLuong" class="form-label">Số lượng <span class="text-danger">*</span></label>
+                                    <input asp-for="SoLuong" class="form-control" type="number" min="1" max="99" value="1" required />
+                                    <span asp-validation-for="SoLuong" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="GhiChu" class="form-label">Ghi chú món</label>
+                                    <textarea asp-for="GhiChu" class="form-control" rows="3" placeholder="Ghi chú đặc biệt cho món ăn..."></textarea>
+                                    <span asp-validation-for="GhiChu" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div id="menuItemInfo" class="card bg-light" style="display: none;">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Thông tin món ăn</h6>
+                                        <p class="card-text">
+                                            <strong>Tên món:</strong> <span id="itemName">-</span><br>
+                                            <strong>Giá:</strong> <span id="itemPrice">-</span><br>
+                                            <strong>Số lượng:</strong> <span id="itemQuantity">1</span><br>
+                                            <strong>Thành tiền:</strong> <span id="itemTotal" class="text-success fw-bold">-</span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Lưu ý:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Nếu món đã có trong đơn hàng, số lượng sẽ được cộng thêm</li>
+                                        <li>Giá món sẽ được lấy theo giá hiện tại</li>
+                                        <li>Có thể thêm ghi chú đặc biệt cho món ăn</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <hr />
+                                <div class="d-flex justify-content-between">
+                                    <a href="@Url.Action("Details", new { id = ViewBag.OrderId })" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>Quay lại
+                                    </a>
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-warning me-2">
+                                            <i class="fas fa-undo me-1"></i>Đặt lại
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-plus me-1"></i>Thêm món
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Update menu item info when selection changes
+            $('#menuSelect').change(function() {
+                var menuId = $(this).val();
+                if (menuId) {
+                    $.get('@Url.Action("GetMenuItemPrice")', { id: menuId }, function(data) {
+                        $('#itemName').text(data.name);
+                        $('#itemPrice').text(new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(data.price));
+                        $('#menuItemInfo').show();
+                        updateTotal();
+                    });
+                } else {
+                    $('#menuItemInfo').hide();
+                }
+            });
+
+            // Update total when quantity changes
+            $('#SoLuong').on('input', function() {
+                $('#itemQuantity').text($(this).val());
+                updateTotal();
+            });
+
+            function updateTotal() {
+                var price = parseFloat($('#itemPrice').text().replace(/[^\d]/g, '')) || 0;
+                var quantity = parseInt($('#SoLuong').val()) || 0;
+                var total = price * quantity;
+                $('#itemTotal').text(new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(total));
+            }
+        });
+    </script>
+}
